@@ -71,7 +71,9 @@ class Voice {
   async play(id) {
     this.stop();
     let buf = this.buffers.get(id);
-    if (buf === undefined) buf = await this.load(id);
+    // never let a stalled audio device freeze the game: a line that cannot load in time
+    // plays silently (caption + timing) instead
+    if (buf === undefined) buf = await Promise.race([this.load(id), new Promise((r) => setTimeout(() => r(null), 4000))]);
     const token = {};
     this.current = token;
     this.speaker = this.speakerOf(id);
@@ -88,8 +90,9 @@ class Voice {
         src.onended = () => resolve();
         token.src = src;
         src.start();
-        // Safety: if the context never runs (autoplay blocked), fall back to game time.
-        if (!audio.running) this._silent(token, buf.duration, resolve);
+        // Safety: if the context never runs (autoplay blocked) or its clock stalls (audio
+        // device asleep / unplugged), the line still ends on game time.
+        this._silent(token, buf.duration + (audio.running ? 0.8 : 0), resolve);
       } else {
         this._silent(token, this.duration(id), resolve);
       }
