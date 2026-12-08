@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#19384B" />
+    <meta name="description" content="Flush Frenzy: A Fraction Adventure — help a little fish escape an underground pipe world by adding and draining fractions of water." />
+    <title>Flush Frenzy: A Fraction Adventure</title>
+    <link rel="icon" type="image/webp" href="/assets/ui/icons/fish.webp" />
+    <link rel="preload" href="/assets/fonts/fredoka-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/lilitaone.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div id="stage" aria-label="Flush Frenzy game">
+      <svg id="world" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+        <defs id="defs"></defs>
+      </svg>
+      <div id="ui"></div>
+      <div id="fx"></div>
+      <div id="captions" class="sr-only" role="status" aria-live="polite"></div>
+    </div>
+    <div id="rotate-hint" aria-hidden="true"><div class="rotate-card"><span class="rotate-icon"></span>Turn your device sideways for the best view</div></div>
+    <noscript>Flush Frenzy needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

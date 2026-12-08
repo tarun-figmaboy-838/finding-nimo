@@ -1,0 +1,246 @@
+{
+    "_comment": "Source of truth for every voiced line. Run `python3 tools/make_vo.py` to regenerate public/assets/vo/*.m4a and src/audio/lines.js. Replace the generated files with recorded voice-over of the same id for production.",
+    "voices": {
+        "girl": {
+            "voice": "Tara (English (India))",
+            "rate": 178,
+            "pitch": 1.04
+        },
+        "fish": {
+            "voice": "Karen",
+            "rate": 150,
+            "pitch": 1.3
+        },
+        "narrator": {
+            "voice": "Samantha",
+            "rate": 158,
+            "pitch": 1.0
+        }
+    },
+    "lines": {
+        "g_lovely": [
+            "girl",
+            "What a lovely little fish!"
+        ],
+        "g_ohno": [
+            "girl",
+            "Oh no!"
+        ],
+        "f_uhoh": [
+            "fish",
+            "Uh-oh!"
+        ],
+        "f_where": [
+            "fish",
+            "Where am I going?!"
+        ],
+        "f_more": [
+            "fish",
+            "A little more water, please!"
+        ],
+        "f_tut_add": [
+            "fish",
+            "Add one-fourth more water to open the gate!"
+        ],
+        "f_perfect": [
+            "fish",
+            "Perfect!"
+        ],
+        "f_justenough": [
+            "fish",
+            "That's just enough!"
+        ],
+        "f_moving": [
+            "fish",
+            "Great! We're moving!"
+        ],
+        "f_another": [
+            "fish",
+            "Another tank, another adventure!"
+        ],
+        "f_needmore": [
+            "fish",
+            "Hmm... I think we need more water!"
+        ],
+        "f_toohigh": [
+            "fish",
+            "That's too high. Let's drain some!"
+        ],
+        "f_almost": [
+            "fish",
+            "Almost! Check the water level again."
+        ],
+        "f_overflow": [
+            "fish",
+            "Whoa! That would overflow the tank!"
+        ],
+        "f_tooempty": [
+            "fish",
+            "Hey! That would leave me with no water!"
+        ],
+        "f_freedom": [
+            "fish",
+            "Freedom! Finally!"
+        ],
+        "f_notagain": [
+            "fish",
+            "Not again!"
+        ],
+        "f_unexpected": [
+            "fish",
+            "Well... that was unexpected!"
+        ],
+        "n_t_parts": [
+            "narrator",
+            "The tank is divided into four equal parts. Each part is one-fourth."
+        ],
+        "n_t_whole": [
+            "narrator",
+            "All four parts together make one whole tank. Four-fourths is one whole."
+        ],
+        "n_t_now": [
+            "narrator",
+            "The water fills one part. That's one-fourth of the tank."
+        ],
+        "n_t_target": [
+            "narrator",
+            "The gate opens when the water reaches the target line: two-fourths."
+        ],
+        "n_t_gap": [
+            "narrator",
+            "Only one part is missing between the water and the target line."
+        ],
+        "n_t_controls": [
+            "narrator",
+            "Add Water fills the tank. Drain Water empties it."
+        ],
+        "n_t_tapadd": [
+            "narrator",
+            "We need more water. Tap Add Water."
+        ],
+        "n_t_tapfrac": [
+            "narrator",
+            "Now, how much? Tap one-fourth."
+        ],
+        "n_t_confirm": [
+            "narrator",
+            "Great choice! Tap Confirm."
+        ],
+        "n_t_wrongop": [
+            "narrator",
+            "Let's add water this time, not drain it."
+        ],
+        "n_t_wrongfrac": [
+            "narrator",
+            "Count the missing parts. Only one part is missing."
+        ],
+        "n_t_eq": [
+            "narrator",
+            "One-fourth plus one-fourth makes two-fourths!"
+        ],
+        "n_q_1": [
+            "narrator",
+            "The Leaky Tank. The water is at one-fourth. We need three-fourths."
+        ],
+        "n_q_2": [
+            "narrator",
+            "The Overflow Tank. The water is at three-fourths. We need one-half."
+        ],
+        "n_q_3": [
+            "narrator",
+            "The Triple Tank. The water is at one-third. We need a full tank."
+        ],
+        "n_q_4": [
+            "narrator",
+            "The Pressure Tank. The water is at five-sixths. We need one-third."
+        ],
+        "n_q_5": [
+            "narrator",
+            "The Forgotten Reservoir. The water is at one-sixth. We need five-sixths."
+        ],
+        "n_q_6": [
+            "narrator",
+            "The Valve Factory. The water is at seven-eighths. We need three-eighths."
+        ],
+        "n_q_7": [
+            "narrator",
+            "The Deep Underground Station. The water is at one-fourth. We need seven-eighths."
+        ],
+        "n_q_8": [
+            "narrator",
+            "The Final Ocean Gate. The water is at five-sixths. We need one-sixth."
+        ],
+        "n_ask": [
+            "narrator",
+            "Should we add or drain? And how much of the tank?"
+        ],
+        "n_hint_gap": [
+            "narrator",
+            "Look at the gap between the water and the target line. Count the equal parts."
+        ],
+        "n_hint_count": [
+            "narrator",
+            "Count the parts in the gap. Which fraction matches them?"
+        ],
+        "e_1_2_4": [
+            "narrator",
+            "One-half is the same as two-fourths."
+        ],
+        "e_1_2_6": [
+            "narrator",
+            "One-half is the same as three-sixths."
+        ],
+        "e_2_3_6": [
+            "narrator",
+            "Two-thirds is the same as four-sixths."
+        ],
+        "e_1_2_8": [
+            "narrator",
+            "One-half is the same as four-eighths."
+        ],
+        "e_3_3": [
+            "narrator",
+            "Three-thirds is one whole tank."
+        ],
+        "eq_1": [
+            "narrator",
+            "One-fourth plus one-half equals three-fourths!"
+        ],
+        "eq_2": [
+            "narrator",
+            "Three-fourths minus one-fourth equals one-half!"
+        ],
+        "eq_3": [
+            "narrator",
+            "One-third plus two-thirds equals one whole!"
+        ],
+        "eq_4": [
+            "narrator",
+            "Five-sixths minus one-half equals one-third!"
+        ],
+        "eq_5": [
+            "narrator",
+            "One-sixth plus two-thirds equals five-sixths!"
+        ],
+        "eq_6": [
+            "narrator",
+            "Seven-eighths minus one-half equals three-eighths!"
+        ],
+        "eq_7": [
+            "narrator",
+            "One-fourth plus five-eighths equals seven-eighths!"
+        ],
+        "eq_8": [
+            "narrator",
+            "Five-sixths minus two-thirds equals one-sixth!"
+        ],
+        "n_howto": [
+            "narrator",
+            "Help the little fish escape! Look at the water and the target line. Choose Add Water or Drain Water. Pick how much of the whole tank to move. Then press Confirm."
+        ],
+        "n_complete": [
+            "narrator",
+            "Fraction adventure complete! You added and drained parts of a whole tank, and discovered equivalent fractions. Amazing work!"
+        ]
+    }
+}
