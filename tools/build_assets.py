@@ -95,6 +95,17 @@ def backgrounds():
     calm_soil(SH / 'soil_4_seaside.png', 'soil4', contrast=0.54, blur=1.4)
     for name, src, q in [('bathroom', GEN / 'bathroom.png', 84), ('ocean', GEN / 'ocean.png', 84), ('sky', SH / 'map_sky.png', 80), ('earth', SH / 'map_earth.png', 80)]:
         im = Image.open(src).convert('RGB')
+        if name == 'earth':
+            # the painting has a flat white sky above the grass: key it out so the map's
+            # own sky shows through (no white band at the horizon)
+            from scipy import ndimage as nd
+            a = np.array(im).astype(np.int16)
+            white = (a.min(-1) > 214) & ((a.max(-1) - a.min(-1)) < 26)
+            lab, _ = nd.label(white)
+            top = np.setdiff1d(np.unique(lab[:3]), [0])
+            sky = np.isin(lab, top)
+            alpha = 1 - nd.gaussian_filter(nd.binary_dilation(sky, iterations=1).astype(np.float32), 0.8)
+            im = Image.fromarray(np.dstack([np.array(im), (alpha.clip(0, 1) * 255).astype(np.uint8)]), 'RGBA')
         save_webp(im, OUT / 'bg' / f'{name}.webp', q)
         MANIFEST['bg'][name] = [im.width, im.height]
 
@@ -128,6 +139,25 @@ def named_sprites():
     rgba[..., 3] *= mask
     img = Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8))
     img, _ = trim(img)
+    # the ground-floor room was left empty (transparent): it is the BATHROOM the fish is
+    # flushed from, so paint the bathroom in (same bathroom painting the intro uses)
+    from scipy import ndimage as nd
+    ha = np.array(img)
+    lab, n = nd.label(ha[..., 3] < 40)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
+    holes = [i for i in range(1, n + 1) if i not in edge and (lab == i).sum() > 500]
+    if holes:
+        ys, xs = np.where(np.isin(lab, holes))
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        bath = Image.open(GEN / 'bathroom.png').convert('RGBA')
+        bw_ = 768 * (x1 - x0 + 6) / (y1 - y0 + 6)
+        bx = 300
+        bath = bath.crop((bx, 0, int(bx + bw_), 768)).resize((x1 - x0 + 6, y1 - y0 + 6), Image.LANCZOS)
+        under = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        under.paste(bath, (x0 - 3, y0 - 3))
+        ha[y0:y1, x0:x1, 3] = 0  # drop the thin perspective guide lines inside the empty room
+        img = Image.alpha_composite(under, Image.fromarray(ha))
+        MANIFEST['houseRoom'] = [int(x0), int(y0), int(x1), int(y1)]
     save_webp(img, OUT / 'sprites' / 'house.webp')
     MANIFEST['sprites']['house'] = [img.width, img.height]
     # The toilet: flat 2D side view facing left (toilet_side.png, Figma AI / Gemini).
@@ -153,6 +183,15 @@ def named_sprites():
     full = Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8))
     bb = full.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
     img = full.crop((0, 0, full.width, bb[3] + 2))  # pipes run off the top/left/right edges
+    # the outlet is NOT fixed: it sits at each level's target line. Keep its painted
+    # wall flange as a sprite and clear the painted outlet stub from the tank.
+    flange = img.crop((820, 699, 840, 822))
+    save_webp(flange, OUT / 'sprites' / 'exit_flange.webp', 92)
+    MANIFEST['sprites']['exit_flange'] = [flange.width, flange.height]
+    painted = img  # keep the painted outlet: the straight glass texture is cut from it
+    arr = np.array(img)
+    arr[696:836, 822:, 3] = 0
+    img = Image.fromarray(arr)
     save_webp(img, OUT / 'sprites' / 'tank.webp', 90)
     # front copy: the glass stubs become see-through glass (the fish shows inside)
     front = np.array(img).astype(np.float32)
@@ -167,7 +206,8 @@ def named_sprites():
         'fill': [670, 63],                  # metal fill pipe: centre x, thickness
         'roofTop': 259, 'socketTop': 245,
         'drain': [756, 81],                 # metal drain: centre y, thickness (leaves the left edge)
-        'exit': [760.5, 96],                # glass outlet: centre y, thickness (leaves the right edge)
+        'exit': [760.5, 96],                # glass outlet thickness (its height is set per level)
+        'exitFlange': [820, 699, 840, 822],  # flange sprite box in the painting
         'walls': [203, 821], 'base': int(bb[3]),
     }
     # straight pipe textures cut from the SAME painting, so every run continues
@@ -177,7 +217,7 @@ def named_sprites():
         'pipe_metal_v': (639, 40, 702, 200), 'pipe_metal_h': (20, 716, 180, 797),
     }
     for n, box in tex.items():
-        piece = img.crop(box)
+        piece = painted.crop(box)
         if n.endswith('_v'):  # make the piece perfectly uniform along its length
             arr = np.array(piece).astype(np.float32)
             arr[:] = np.median(arr, axis=0, keepdims=True)
@@ -254,6 +294,103 @@ def ui():
     icon.thumbnail((128, 128), Image.LANCZOS)
     save_webp(icon, OUT / 'ui' / 'icons' / 'replay.webp', 90)
     MANIFEST['ui']['icon_replay'] = [icon.width, icon.height]
+
+
+def ui_kit2():
+    """AI-generated game button kit (ui_kit3.png, simple: outline + fill + lip),
+    drawn seam-free at runtime by src/core/plates.js. Also the exit ball valve (valve_kit.png)."""
+    from sprites import key_alpha
+    def keyed(name):
+        src = np.array(Image.open(SH / name).convert('RGB'))
+        return Image.fromarray((np.clip(key_alpha(src, 'magenta'), 0, 1) * 255).astype(np.uint8))
+    rgba = keyed('ui_kit3.png')
+    boxes = {
+        'btn_gold': (41, 52, 484, 206), 'btn_grey': (540, 52, 983, 206),
+        'btn_cyan': (41, 241, 484, 394), 'btn_teal': (540, 241, 983, 394),
+        'btn_square': (41, 429, 244, 632), 'btn_round': (285, 429, 484, 632),
+        'panel_cream': (41, 666, 983, 812), 'panel_navy': (41, 846, 983, 992),
+    }
+    MANIFEST['plates'] = {}
+    for n, (x0, y0, x1, y1) in boxes.items():
+        img = rgba.crop((x0 - 3, y0 - 3, x1 + 3, y1 + 3))
+        save_webp(img, OUT / 'ui' / f'{n}.webp', 92)
+        MANIFEST['ui'][n] = [img.width, img.height]
+        w, h = img.size
+        if n.startswith('btn_') and n not in ('btn_square', 'btn_round'):
+            s = [round(h * 0.3), round(h * 0.5), round(h * 0.36), round(h * 0.5)]
+        elif n == 'btn_square':
+            s = [round(h * 0.24), round(w * 0.27), round(h * 0.32), round(w * 0.27)]
+        else:
+            s = [round(h * 0.3), round(h * 0.3), round(h * 0.36), round(h * 0.3)]
+        MANIFEST['plates'][n] = {'size': [w, h], 'slice': s}
+    # vivid game colours for the dock, recoloured from the SAME painted gold plate (same
+    # bevel and outline): blue = add water, orange = drain water, green = confirm
+    gold = np.array(Image.open(OUT / 'ui' / 'btn_gold.webp').convert('RGBA')).astype(np.float32) / 255
+    hsv = cv2.cvtColor(gold[..., :3], cv2.COLOR_RGB2HSV)
+    body = (hsv[..., 1] > 0.22) & (hsv[..., 2] > 0.38)  # painted colour, not the dark outline
+    h0 = float(np.median(hsv[..., 0][body & (gold[..., 3] > 0.5)]))
+    for n, hue, sm, vm in [('btn_blue', 207, 1.0, 0.97), ('btn_orange', 26, 1.08, 1.0), ('btn_green', 116, 0.8, 0.8)]:
+        out = hsv.copy()
+        out[..., 0] = np.where(body, (hue + (hsv[..., 0] - h0)) % 360, hsv[..., 0])
+        out[..., 1] = np.where(body, np.clip(hsv[..., 1] * sm, 0, 1), hsv[..., 1])
+        out[..., 2] = np.where(body, np.clip(hsv[..., 2] * vm, 0, 1), hsv[..., 2])
+        rgb = cv2.cvtColor(out, cv2.COLOR_HSV2RGB)
+        img = Image.fromarray((np.dstack([rgb, gold[..., 3:]]) * 255).clip(0, 255).astype(np.uint8))
+        save_webp(img, OUT / 'ui' / f'{n}.webp', 92)
+        MANIFEST['ui'][n] = [img.width, img.height]
+        MANIFEST['plates'][n] = dict(MANIFEST['plates']['btn_gold'])
+    # selected fraction tile: the cream square repainted gold (same shape as its neighbours)
+    sq = np.array(Image.open(OUT / 'ui' / 'btn_square.webp').convert('RGBA')).astype(np.float32) / 255
+    hs = cv2.cvtColor(sq[..., :3], cv2.COLOR_RGB2HSV)
+    body = hs[..., 2] > 0.45
+    hs[..., 0] = np.where(body, 44, hs[..., 0])
+    hs[..., 1] = np.where(body, 0.74, hs[..., 1])
+    hs[..., 2] = np.where(body, np.clip(hs[..., 2] * 0.99, 0, 1), hs[..., 2])
+    rgb = cv2.cvtColor(hs, cv2.COLOR_HSV2RGB)
+    img = Image.fromarray((np.dstack([rgb, sq[..., 3:]]) * 255).clip(0, 255).astype(np.uint8))
+    save_webp(img, OUT / 'ui' / 'btn_square_gold.webp', 92)
+    MANIFEST['ui']['btn_square_gold'] = [img.width, img.height]
+    MANIFEST['plates']['btn_square_gold'] = dict(MANIFEST['plates']['btn_square'])
+    bw, bh = MANIFEST['ui']['bubble']
+    MANIFEST['plates']['bubble'] = {'size': [bw, bh], 'slice': [50, 50, 72, 112]}
+    # the outlet's gate: an inline brass ball valve (valve_kit.png) + its red quarter-turn lever
+    kit = keyed('valve_kit.png')
+    body = np.array(kit.crop((53 - 3, 188 - 3, 669 + 3, 605 + 3)))
+    A = body[..., 3] > 40
+    ext = np.array([(np.nonzero(A[:, x])[0].min(), np.nonzero(A[:, x])[0].max()) if A[:, x].any() else (0, 0) for x in range(body.shape[1])])
+    n0, n1 = ext[len(ext) // 4]  # a column on the left neck
+    neck = [x for x in range(body.shape[1]) if abs(ext[x][0] - n0) <= 2 and abs(ext[x][1] - n1) <= 2]
+    runs, cur = [], [neck[0]]
+    for x in neck[1:]:
+        if x == cur[-1] + 1: cur.append(x)
+        else: runs.append(cur); cur = [x]
+    runs.append(cur)
+    runs = [r for r in runs if len(r) > 20]
+    # shorten both necks (uniform columns, so the cut is invisible)
+    cut = set()
+    for r in runs:
+        m = len(r) // 2; k = int(len(r) * 0.32)
+        cut.update(r[m - k: m + k])
+    keep = [x for x in range(body.shape[1]) if x not in cut]
+    body = body[:, keep]
+    nut_x = (307 + 407) / 2 - 50 - sum(1 for x in cut if x < (307 + 407) / 2 - 50)
+    # drop the bulky bolted flanges: keep neck + ball + nut only. In the game the neck is
+    # exactly the glass pipe's width and the tank painting's own slim brass collars cover
+    # both joints, so the valve joins the pipe like every other joint.
+    A2 = body[..., 3] > 40
+    necks = [x for x in range(body.shape[1]) if A2[:, x].any() and abs(np.nonzero(A2[:, x])[0].min() - n0) <= 2 and abs(np.nonzero(A2[:, x])[0].max() - n1) <= 2]
+    c0, c1 = int(min(necks)), int(max(necks)) + 1
+    body = body[:, c0:c1]
+    nut_x -= c0
+    gap = [0, c1 - c0]
+    vb = Image.fromarray(body)
+    save_webp(vb, OUT / 'sprites' / 'valve_body.webp', 92)
+    lever = kit.crop((717 - 3, 364 - 3, 1211 + 3, 484 + 3))
+    save_webp(lever, OUT / 'sprites' / 'valve_lever.webp', 92)
+    MANIFEST['sprites']['valve_body'] = [vb.width, vb.height]
+    MANIFEST['sprites']['valve_lever'] = [lever.width, lever.height]
+    MANIFEST['valve'] = {'neck': [float((n0 + n1) / 2), int(n1 - n0)], 'pivot': [float(nut_x), 212 - 185], 'lever': [761.1 - 714, 423.7 - 361], 'gap': gap}
+    print('valve', MANIFEST['valve'], vb.size, 'neck runs', [(r[0], r[-1]) for r in runs])
 
 
 # ------------------------------------------------------------------ atlases
@@ -454,12 +591,33 @@ def write_manifest():
     (ROOT / 'src' / 'core' / 'manifest.js').write_text(js)
 
 
+
+def title_art():
+    """Start-screen title logo + the juicy Play button (Figma AI, painted on magenta)."""
+    from sprites import key_alpha, components
+    rgb = np.array(Image.open(SH / 'title_play.png').convert('RGB'))
+    rgba = key_alpha(rgb, 'magenta')
+    a = rgba.copy()
+    a[430:, :, 3] = 0  # the logo (letters + splash drops) is the top half of the sheet
+    img = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    img, _ = trim(img)
+    save_webp(img, OUT / 'ui' / 'title_logo.webp', 92)
+    MANIFEST['ui']['title_logo'] = [img.width, img.height]
+    rgb = np.array(Image.open(SH / 'play_button.png').convert('RGB'))
+    rgba = key_alpha(rgb, 'magenta')
+    img = Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8))
+    img, _ = trim(img)
+    save_webp(img, OUT / 'ui' / 'btn_play.webp', 92)
+    MANIFEST['ui']['btn_play'] = [img.width, img.height]
+
 if __name__ == '__main__':
     import sys
     sys.path.insert(0, str(ROOT / 'tools'))
     backgrounds()
     named_sprites()
     ui()
+    ui_kit2()
+    title_art()
     girl_atlas()
     fish_atlas()
     shark_atlas()

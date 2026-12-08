@@ -11,7 +11,6 @@ import { MANIFEST } from '../core/manifest.js';
 import { pipeRun } from '../components/pipes.js';
 import { Fish } from '../characters/fish.js';
 import { button, setIcon } from '../components/ui.js';
-import { Dialogue } from '../components/dialogue.js';
 import { settings, save, progress, resetProgress } from '../core/state.js';
 import { audio } from '../audio/engine.js';
 import { music } from '../audio/music.js';
@@ -30,19 +29,29 @@ export class MenuScene extends Scene {
     const ground = 492;
     const [hw, hh] = MANIFEST.sprites.house;
     const hk = 470 / hw;
-    near.appendChild(s('image', { href: url('assets/sprites/house.webp'), x: 70, y: ground - hh * hk + 22, width: hw * hk, height: hh * hk }));
+    const hx = 70, hy = ground - hh * hk + 22;
+    near.appendChild(s('image', { href: url('assets/sprites/house.webp'), x: hx, y: hy, width: hw * hk, height: hh * hk }));
+    // the toilet the fish is flushed from stands in the ground-floor bathroom, right above
+    // the waste pipe that leads down to the tank
+    const R = MANIFEST.houseRoom, T = MANIFEST.toilet;
+    const [tw, th] = MANIFEST.sprites.toilet;
+    const tk = ((R[3] - R[1]) * hk * 0.62) / th;
+    near.appendChild(s('image', { href: spriteSrc('toilet'), x: 330 - T.pedX * tk, y: hy + (R[3] - 4) * hk - T.baseY * tk, width: tw * tk, height: th * tk }));
     // buried pipeline: house drain -> the painted tank (same painting as the game) -> on to the sea
     const TM = MANIFEST.tank;
     const [TW, TH] = MANIFEST.sprites.tank;
     const mk = 300 / TH;
     const tx = 1300, ty = 668; // top-left of the painting
     const pw = Math.round(((TM.inlet[1] + TM.exit[1]) / 2) * mk);
-    const ix = tx + TM.inlet[0] * mk, ey = ty + TM.exit[0] * mk;
+    const ix = tx + TM.inlet[0] * mk;
     const [ix0, iy0, iw, ih] = TM.interior.map((v, i) => (i < 2 ? [tx, ty][i] : 0) + v * mk);
+    const ey = iy0 + ih * 0.42; // outlet centred on the water line
+    const flX = tx + ((TM.exitFlange[0] + TM.exitFlange[2]) / 2) * mk;
     this.tankBox = { x0: ix0, x1: ix0 + iw, top: iy0 + ih * 0.42, bot: iy0 + ih };
     const pts = [[330, ground + 10], [330, 590], [ix, 590], [ix, ty + 2]];
-    this.pipe = pipeRun(pts, { kind: 'glass', w: pw, capStart: true, capEnd: false, water: 0.6, routePts: [...pts.slice(0, -1), [ix, iy0 + ih * 0.6]] });
-    const out = pipeRun([[tx + TW * mk - 2, ey], [2010, ey]], { kind: 'glass', w: pw, capStart: false, capEnd: false, water: 0.6 });
+    this.pipe = pipeRun(pts, { kind: 'glass', w: pw, capStart: true, capEnd: false, water: 0.6, waterPts: pts, routePts: [...pts.slice(0, -1), [ix, iy0 + ih * 0.6]] });
+    const out = pipeRun([[flX, ey], [2010, ey]], { kind: 'glass', w: pw, capStart: false, capEnd: false, water: 0.6 });
+    const flange = sprite('exit_flange', { h: (TM.exitFlange[3] - TM.exitFlange[1]) * mk, x: flX, y: ey });
     // the tank's own fill and drain stubs continue: fill up to the surface, drain away under the ground
     const fx = tx + TM.fill[0] * mk, dy = ty + TM.drain[0] * mk;
     const fill = pipeRun([[fx, ground + 8], [fx, ty + 2]], { kind: 'metal', w: TM.fill[1] * mk, capStart: true, capEnd: false });
@@ -54,19 +63,17 @@ export class MenuScene extends Scene {
     this.fish = new Fish(this.scope, { size: 34 });
     near.append(
       s('defs', {}, [s('clipPath', { id: 'menuTankClip' }, [s('path', { d: hole, 'clip-rule': 'evenodd' })])]),
-      fill.front, drain.front, img('tank'), this.pipe.back, out.back, water, this.fish.el, front, this.pipe.front, out.front,
+      fill.front, drain.front, img('tank'), this.pipe.back, out.back, water, this.fish.el, front, this.pipe.front, out.front, flange.el,
     );
     this.bubbles = g();
     near.appendChild(this.bubbles);
 
     // title + buttons
-    const logo = h('div', { class: 'logo enter-drop' }, [h('div', { class: 't1', html: 'Flush Frenzy'.split('').map((c, i) => `<span style="animation-delay:${i * 0.09}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('') }), h('div', { class: 't2', text: 'A Fraction Adventure' })]);
+    const logo = h('div', { class: 'logo enter-drop' }, [h('img', { class: 'logo-img', src: url('assets/ui/title_logo.webp'), alt: 'Flush Frenzy' })]);
     const started = progress.introSeen || progress.nextLevel > 0;
-    const playLbl = started && progress.nextLevel > 0 && !progress.completed ? `Continue (${progress.nextLevel ? `Level ${progress.nextLevel}` : 'Tutorial'})` : 'Play';
-    const play = button({ label: playLbl, icon: 'play', variant: 'gold', cls: 'btn-big btn-play-idle', shine: true, onClick: () => this.play() });
+    const play = button({ variant: 'cream', cls: 'btn-round btn-play btn-play-idle', aria: started && !progress.completed ? 'Continue' : 'Play', onClick: () => this.play() });
     const row = h('div', { class: 'row' }, [
-      button({ label: 'How to Play', icon: 'help', variant: 'cream', onClick: () => this.howTo() }),
-      started ? button({ label: 'Start Over', icon: 'restart', variant: 'cream', onClick: () => { resetProgress(); progress.introSeen = false; save(); this.play(); } }) : null,
+      started ? button({ icon: 'restart', variant: 'cream', cls: 'btn-round', aria: 'Start over', onClick: () => { resetProgress(); progress.introSeen = false; save(); this.play(); } }) : null,
     ]);
     this.soundBtn = button({ icon: settings.muted ? 'soundOff' : 'soundOn', cls: 'btn-round', aria: 'Sound on or off', onClick: () => {
       settings.muted = !settings.muted;
@@ -75,7 +82,6 @@ export class MenuScene extends Scene {
       setIcon(this.soundBtn, settings.muted ? 'soundOff' : 'soundOn');
     } });
     this.ui.append(logo, h('div', { class: 'menu-buttons enter-rise' }, [play, row]), h('div', { class: 'menu-corner' }, [this.soundBtn]));
-    this.dialogue = new Dialogue(this.ui, this.scope);
   }
 
   start() {
@@ -112,10 +118,6 @@ export class MenuScene extends Scene {
         await this.cam.to({ x: 920, y: 520, z: 1.0 }, 7000);
       }
     });
-  }
-
-  howTo() {
-    this.scope.run(() => this.dialogue.say('n_howto'));
   }
 
   play() {

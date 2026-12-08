@@ -1,5 +1,5 @@
 // Screen 01 — loading: the fish swims through a curved glass pipe; painted
-// bubbles fill the brass progress rail as real assets finish loading.
+// bubbles fill the brass progress rail as real assets finish loading, then the title screen.
 import { Scene, scenes } from '../core/scenes.js';
 import { g, s } from '../utils/svg.js';
 import { h } from '../utils/dom.js';
@@ -7,10 +7,6 @@ import { url, preloadInitial } from '../core/assets.js';
 import { sprite } from '../core/sprite.js';
 import { pipeRun, ensureFlowCss } from '../components/pipes.js';
 import { Fish } from '../characters/fish.js';
-import { button } from '../components/ui.js';
-import { audio } from '../audio/engine.js';
-import { music } from '../audio/music.js';
-import { sfx } from '../audio/sfx.js';
 import { installDefs } from '../components/tank.js';
 
 export class LoadingScene extends Scene {
@@ -38,9 +34,8 @@ export class LoadingScene extends Scene {
       this.root.appendChild(b.el);
       this.sockets.push(b);
     }
-    this.title = h('div', { class: 'logo enter-pop', style: { top: '120px' } }, [h('div', { class: 't1', html: 'Flush Frenzy'.split('').map((c, i) => `<span style="animation-delay:${i * 0.09}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('') }), h('div', { class: 't2', text: 'A Fraction Adventure' })]);
     this.pct = h('div', { class: 'pct', text: 'Loading 0%' });
-    this.ui.appendChild(h('div', { class: 'loading-ui' }, [this.title, this.pct]));
+    this.ui.appendChild(h('div', { class: 'loading-ui' }, [this.pct]));
   }
 
   start() {
@@ -67,17 +62,9 @@ export class LoadingScene extends Scene {
           });
         }
       });
-      this.pct.textContent = 'Ready!';
-      const tap = button({ label: 'Tap to start', icon: 'play', variant: 'gold', cls: 'btn-big btn-play-idle tap', shine: true, onClick: () => go() });
-      this.ui.querySelector('.loading-ui').appendChild(tap);
-      tap.focus();
-      const go = () => {
-        audio.unlock();
-        sfx.bubbles(6);
-        music.jingle('start');
-        scenes.go('menu');
-      };
-      if (new URLSearchParams(location.search).has('auto')) go();
+      // straight on to the title screen (the one and only start screen)
+      await this.scope.wait(250);
+      scenes.go('menu');
     });
   }
 }

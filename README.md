@@ -9,10 +9,11 @@ Needs Node.js 18 or later.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # fraction maths and level validation (18 tests)
+npm test           # fraction maths and level validation (19 tests)
 ```
 
 Useful URL parameters for testing:
+- `?dev=1` shows a bar of screen jumps (Loading, Menu, Intro, Tutorial, L1–L8, Ending). Press the backquote key (`` ` ``) to hide or show it.
 - `?scene=play&k=3` jumps to level 3 (`k=0` is the tutorial).
 - `scene=intro|menu|loading` opens that scene.
 - `mute` turns sound off.
@@ -54,4 +55,5 @@ The voice-over in `public/assets/vo/` is **scratch VO** made with the macOS `say
   - `pipes.js`: pipe runs;
   - `world.js`: the underground layout.
 - `src/levels/levels.js`: level data, checked by `tests/`.
+- `src/core/plates.js`: paints each UI plate (buttons, panels, bubbles) as one canvas at its exact screen size, so the plates show no seam lines.
 - `tools/build_assets.py`: turns the painted source art in `art-source/` into `public/assets/` and `src/core/manifest.js`.

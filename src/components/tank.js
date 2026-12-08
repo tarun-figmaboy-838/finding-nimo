@@ -8,8 +8,8 @@
 //   • FISH pipe (glass) comes down into the roof on the left.
 //   • FILL pipe (metal, valve on it) comes down into the roof on the right.
 //   • DRAIN leaves the bottom of the left wall and runs left, then down.
-//   • EXIT (glass) leaves the bottom of the right wall, always submerged. Its
-//     gate is locked until the water sits exactly on the target line.
+//   • EXIT (glass) leaves the right wall exactly at the target line (its floor
+//     just under the line), so the water must reach the target to let the fish out.
 // Code only continues those painted stubs with the same painted texture.
 import { s, g, svgFraction } from '../utils/svg.js';
 import { settings } from '../core/state.js';
@@ -17,7 +17,7 @@ import { MANIFEST } from '../core/manifest.js';
 import { sprite, spriteSrc } from '../core/sprite.js';
 import { url } from '../core/assets.js';
 import { pipeRun, PAL } from './pipes.js';
-import { damp } from '../animations/ease.js';
+import { damp, ease as E } from '../animations/ease.js';
 
 export const INK = '#19313F';
 // The painting's opening (inner faces of the cut walls) maps exactly onto TANK,
@@ -51,10 +51,11 @@ export const DRAIN_W = Math.round(TM.drain[1] * k_ * 10) / 10;
 const JOIN = 3; // code-drawn runs tuck this far under the painting's edge
 // fish pipe: painted stub from the top edge of the painting down into the roof
 export const ENTRY = { x: Math.round(FRAME.X(TM.inlet[0]) * 10) / 10, top: FRAME.y + JOIN, bottom: Math.round(TANK.yTop - 30) };
-export const SUPPLY = { x: Math.round(FRAME.X(TM.fill[0]) * 10) / 10, top: FRAME.y + JOIN, valveY: Math.round(FRAME.y + (FRAME.socketTop - FRAME.y) * 0.8) };
+export const SUPPLY = { x: Math.round(FRAME.X(TM.fill[0]) * 10) / 10, top: FRAME.y + JOIN, valveY: Math.round(FRAME.y + (FRAME.socketTop - FRAME.y) * 0.84) };
 export const DRAIN = { y: Math.round(FRAME.Y(TM.drain[0]) * 10) / 10, x0: FRAME.x + JOIN, xTurn: 250, valveX: Math.round(FRAME.x + (FRAME.wallL - FRAME.x) * 0.45) };
-// exit: the same low outlet in every level (fully below the water at any target >= 1/4)
-export const EXIT = { y: Math.round(FRAME.Y(TM.exit[0]) * 10) / 10, x0: FRAME.right - JOIN };
+// exit: leaves the wall under the painted flange; its height is the level's target line
+const FL = TM.exitFlange;
+export const EXIT = { x0: FRAME.X((FL[0] + FL[2]) / 2), flangeX: FRAME.X((FL[0] + FL[2]) / 2), flangeH: (FL[3] - FL[1]) * k_ };
 export const EXIT_X = 2040; // exit pipes run off the right edge (the journey continues from here)
 
 const levelY = (v) => TANK.yBot - v * TANK.h;
@@ -127,10 +128,18 @@ export class Tank {
 
     // ---------- plumbing: continuations of the painting's own pipe stubs ----------
     const o = this.opts;
-    this.exit = { kind: 'pipe', y: EXIT.y, pipeW: FISH_PIPE_W };
-    const ex = o.exit ? o.exit(EXIT.y) : { pts: [[EXIT.x0, EXIT.y], [EXIT_X, EXIT.y]], route: null };
-    const exitRoute = [[x1 - 34, EXIT.y], ...(ex.route || ex.pts).slice(1)];
-    this.exitPipe = pipeRun(ex.pts, { kind: 'glass', w: FISH_PIPE_W, capStart: false, capEnd: !o.exit, water: 0, routePts: exitRoute });
+    // the exit pipe is CENTRED on the target line: at the target the water fills its lower
+    // half and flows out, and the fish rides out at the surface (never through the air)
+    const ey = Math.round(Math.min(Math.max(this.lineY(L.target), yTop + FISH_PIPE_W / 2 + 2), yBot - FISH_PIPE_W / 2 - 2));
+    this.exit = { kind: 'pipe', y: ey, pipeW: FISH_PIPE_W };
+    const ex = o.exit ? o.exit(ey) : { pts: [[EXIT.x0, ey], [EXIT_X, ey]], route: null };
+    // the outlet's water starts IN the pipe (not inside the tank, where it showed as a pale
+    // block above the surface); the fish's route starts inside the tank, on the surface
+    const rest = (ex.route || ex.pts).slice(1);
+    const waterRoute = [[ex.pts[0][0], ey], ...rest];
+    const ride = Math.round(FISH_PIPE_W * 0.14); // fish body mostly under the surface
+    const exitRoute = [[x1 - 34, ey], ...rest].map(([x, y]) => [x, y === ey ? ey + ride : y]);
+    this.exitPipe = pipeRun(ex.pts, { kind: 'glass', w: FISH_PIPE_W, capStart: false, capEnd: !o.exit, water: 0, routePts: exitRoute, waterPts: waterRoute });
     this.exit.route = this.exitPipe.route;
     if (o.entry) {
       const pts = o.entry;
@@ -145,7 +154,7 @@ export class Tank {
     if (this.entryPipe) this.pipesFront.append(this.entryPipe.front);
     this.pipesFront.append(this.exitPipe.front);
     // water inside the painted glass stubs (seen through the glass)
-    this.stubWater = s('rect', { x: x1, y: EXIT.y - FISH_PIPE_W * 0.39, width: FRAME.right - x1, height: FISH_PIPE_W * 0.78, fill: PAL.water, opacity: 0 });
+    this.exitFlange = sprite('exit_flange', { h: EXIT.flangeH, x: EXIT.flangeX, y: ey }); // painted flange where the pipe meets the wall
     this.inletWater = s('rect', { x: ENTRY.x - FISH_PIPE_W * 0.39, y: FRAME.y, width: FISH_PIPE_W * 0.78, height: FRAME.socketTop - FRAME.y, fill: PAL.water, opacity: 0.25 });
 
     // valves on the fill line and the drain line (on the painted stubs)
@@ -159,7 +168,7 @@ export class Tank {
     const img = (name) => s('image', { href: spriteSrc(name), x: FRAME.x, y: FRAME.y, width: FRAME.w, height: FRAME.h, preserveAspectRatio: 'none' });
     this.back.appendChild(img('tank'));
     this.back.appendChild(this.pipesBack);
-    this.back.append(this.stubWater, this.inletWater);
+    this.back.append(this.inletWater);
     const wallsClip = 'walls-' + uid;
     const hole = `M${FRAME.x - 2} ${FRAME.y - 2}H${FRAME.right + 2}V${FRAME.bottom + 2}H${FRAME.x - 2}Z M${x0 + 2} ${yTop + 2}V${yBot - 2}H${x1 - 2}V${yTop + 2}Z`;
     this.wallsFront = g({ 'clip-path': `url(#${wallsClip})` }, [img('tank_front')]);
@@ -187,11 +196,26 @@ export class Tank {
     this.diff = s('rect', { x: x0 + 2, width: w - 4, rx: 6, opacity: 0 });
     this.overlay.append(this.ghost, this.diff, this.ghostLine);
     const clipId = 'tankclip-' + uid;
-    this.back.append(s('defs', {}, [s('clipPath', { id: clipId }, [s('rect', { x: x0, y: yTop, width: w, height: h, rx: 10 })])]), secG, g({ 'clip-path': `url(#${clipId})` }, [this.waterPath, this.surfacePath, this.bubbleG, this.vortex.el]), this.overlay);
+    this.back.append(s('defs', {}, [s('clipPath', { id: clipId }, [s('rect', { x: x0, y: yTop, width: w, height: h, rx: 10 })])]), secG, this.waterG = g({ 'clip-path': `url(#${clipId})` }, [this.waterPath, this.surfacePath, this.bubbleG, this.vortex.el]), this.overlay);
 
     // painted inlet pour from the fill pipe down to the surface
-    this.stream = sprite('stream', { w: 30, ax: 0.5, ay: 0, x: SUPPLY.x, y: yTop - 6, opacity: 0 });
-    this.splash = sprite('splash', { w: 92, ax: 0.5, ay: 0.85, x: SUPPLY.x, y: yBot, opacity: 0 });
+    this.stream = sprite('stream', { w: 44, ax: 0.5, ay: 0, x: SUPPLY.x, y: yTop - 6, opacity: 0 });
+    this.flow = 0; // 0..1: how hard water is pouring in right now
+    // where the jet plunges in: a churning bubble plume UNDER the surface and soft white
+    // aerated water ON it (inside the water itself, no stickers on top)
+    const aerId = 'aerate-' + uid;
+    this.plume = sprite('bubbles', { w: 64, ax: 0.5, ay: 0, x: SUPPLY.x, y: yBot, opacity: 0 });
+    this.aerate = s('ellipse', { cx: SUPPLY.x, cy: yBot, rx: 70, ry: 12, fill: `url(#${aerId})`, opacity: 0 });
+    this.waterG.append(
+      s('defs', {}, [s('radialGradient', { id: aerId }, [
+        s('stop', { offset: 0, 'stop-color': '#FFFFFF', 'stop-opacity': 0.95 }),
+        s('stop', { offset: 0.55, 'stop-color': '#E8FAFF', 'stop-opacity': 0.5 }),
+        s('stop', { offset: 1, 'stop-color': '#E8FAFF', 'stop-opacity': 0 }),
+      ])]),
+      this.plume.el, this.aerate,
+    );
+    this.dropG = g({ class: 'drops' });
+    this.drops = [];
 
     // ---------- division lines + scale printed on the glass (maths overlay) ----------
     this.lines = g({ class: 'division-lines' });
@@ -215,24 +239,38 @@ export class Tank {
           t.setAttribute('paint-order', 'stroke');
         });
         chip.appendChild(fr);
-        // the whole (d/d) sits just under the top edge; beside the column when parts are small
-        if (k === this.d) chip.setAttribute('transform', h / this.d < 100 ? `translate(${x0 + 100} ${y + 30})` : `translate(${x0 + 58} ${y + 36})`);
+        // the whole (d/d) is centred on the top edge like every other label (same column)
       }
       chip.dataset.k = k;
       this.scaleG.appendChild(chip);
     }
 
-    // ---------- gate: a gold latch across the outlet stub, status lamp on the wall face ----------
-    const wallMid = (x1 + FRAME.wallR) / 2;
+    // ---------- gate: an inline brass ball valve on the outlet pipe. Its neck is exactly the
+    // pipe's width and the painting's own brass collars cover both joints. The red lever
+    // stands ACROSS the pipe while closed and turns a quarter to lie ALONG it when open.
+    const VM = MANIFEST.valve;
+    const [vw, vh] = MANIFEST.sprites.valve_body;
+    const vk = FISH_PIPE_W / VM.neck[1];
+    const bw = vw * vk;
+    const vl = FRAME.wallR + 72; // left joint: a short length of glass pipe from the wall
+    const vx = vl + bw / 2;
     this.gateG = g({ class: 'gate' });
-    this.gateDoor = sprite('bolt', { h: FISH_PIPE_W * 0.95, x: FRAME.wallR + 34, y: EXIT.y });
-    this.gateG.appendChild(this.gateDoor.el);
-    this.lampPos = { x: wallMid, y: EXIT.y - FISH_PIPE_W / 2 - 60 };
-    this.lampRed = sprite('lamp_red', { w: 36, x: this.lampPos.x, y: this.lampPos.y });
-    this.lampGreen = sprite('lamp_green', { w: 36, x: this.lampPos.x, y: this.lampPos.y, opacity: 0 });
-    this.gateG.append(this.lampRed.el, this.lampGreen.el);
+    this.valveBody = sprite('valve_body', { w: bw, ay: VM.neck[0] / vh, x: vx, y: ey });
+    const collars = [vl + 3, vl + bw - 3].map((x) => sprite('exit_flange', { h: EXIT.flangeH, x, y: ey }));
+    const [lw, lh] = MANIFEST.sprites.valve_lever;
+    const px = vl + VM.pivot[0] * vk, py = ey + (VM.pivot[1] - VM.neck[0]) * vk;
+    this.valveLever = sprite('valve_lever', { w: FISH_PIPE_W * 1.0, ax: VM.lever[0] / lw, ay: VM.lever[1] / lh, x: px, y: py, rot: -90 });
+    this.gateG.append(this.exitFlange.el, this.valveBody.el, ...collars.map((c) => c.el), this.valveLever.el);
+    // the glass pipe ends under each collar: the valve REPLACES that stretch of pipe
+    const gapId = `exitgap-${uid}`;
+    this.back.append(s('defs', {}, [s('clipPath', { id: gapId }, [
+      s('rect', { x: -20000, y: -20000, width: vl + 3 + 20000, height: 40000 }),
+      s('rect', { x: vl + bw - 3, y: -20000, width: 40000, height: 40000 }),
+    ])]));
+    this.exitPipe.back.setAttribute('clip-path', `url(#${gapId})`);
+    this.exitPipe.front.setAttribute('clip-path', `url(#${gapId})`);
 
-    this.front.append(this.pipesFront, this.stream.el, this.splash.el, this.wallsFront, this.lines, this.scaleG, this.gateG, this.inletValve.el, this.drainValve.el);
+    this.front.append(this.pipesFront, this.stream.el, this.dropG, this.wallsFront, this.lines, this.scaleG, this.gateG, this.inletValve.el, this.drainValve.el);
 
     // ---------- markers (maths overlay on the glass) ----------
     this.markers = g({ class: 'markers' });
@@ -267,14 +305,20 @@ export class Tank {
     const y = this.surfaceY();
     const A = this.waveAmp;
     let d = '';
+    const fl = this.flow, ix = SUPPLY.x;
     for (let x = TANK.x0 - 4, i = 0; x <= TANK.x1 + 6; x += 12, i++) {
-      const wv = Math.sin(x * 0.035 + this.waveT * 3.1) * A + Math.sin(x * 0.07 - this.waveT * 2.3) * A * 0.45;
+      let wv = Math.sin(x * 0.035 + this.waveT * 3.1) * A + Math.sin(x * 0.07 - this.waveT * 2.3) * A * 0.45;
+      if (fl > 0.01) {
+        // churn around the impact: a dip under the stream with fast ripples running out from it
+        const dx = x - ix, near = Math.exp(-((dx / 70) ** 2));
+        wv += fl * (near * 7 + Math.sin(Math.abs(dx) * 0.16 - this.waveT * 16) * 3.2 * Math.exp(-Math.abs(dx) / 160));
+      }
       d += `${i ? ' L' : 'M'}${x} ${(y + wv).toFixed(1)}`;
     }
     this.surfacePath.setAttribute('d', d);
     this.waterPath.setAttribute('d', `${d} L${TANK.x1 + 6} ${TANK.yBot + 4} L${TANK.x0 - 4} ${TANK.yBot + 4} Z`);
 
-    if (!settings.reducedMotion && Math.random() < s_ * (this.filling ? 8 : 1.2) && this.bubbles.length < 18) this._bubble();
+    if (!settings.reducedMotion && Math.random() < s_ * (this.filling ? 22 : 1.2) && this.bubbles.length < 30) this._bubble();
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i];
       b.y -= b.v * s_;
@@ -286,13 +330,43 @@ export class Tank {
         this.bubbles.splice(i, 1);
       }
     }
-    if (this.streamOn) {
-      const len = Math.max(10, y - TANK.yTop + 6);
+    if (this.streamOn || this.flow > 0.01) {
+      const len = Math.max(10, y - TANK.yTop + 8);
+      const f = this.flow;
       this.stream.sy = len / this.stream.H;
+      this.stream.sx = (0.25 + 0.85 * f) * (1 + Math.sin(this.waveT * 23) * 0.07); // a living, wobbling jet
+      this.stream.el.setAttribute('opacity', Math.min(1, f * 1.6).toFixed(2));
       this.stream.place();
-      this.splash.y = y + 6;
-      this.splash.sx = 1 + Math.sin(this.waveT * 18) * 0.06;
-      this.splash.place();
+      // aerated white water spreading on the surface around the impact
+      this.aerate.setAttribute('cy', (y + 3).toFixed(1));
+      this.aerate.setAttribute('rx', (40 + 46 * f + Math.sin(this.waveT * 7) * 4).toFixed(1));
+      this.aerate.setAttribute('ry', (7 + 6 * f).toFixed(1));
+      this.aerate.setAttribute('opacity', (0.9 * f).toFixed(2));
+      // the plunging jet drags a column of bubbles down into the water
+      const depth = Math.min(TANK.yBot - y - 6, 70 + 110 * f);
+      this.plume.y = y + 2;
+      this.plume.sy = Math.max(0.05, depth / this.plume.H);
+      this.plume.sx = (0.6 + 0.5 * f) * (1 + Math.sin(this.waveT * 11) * 0.08);
+      this.plume.el.setAttribute('opacity', (0.75 * f).toFixed(2));
+      this.plume.place();
+      // a few real droplets thrown off the impact, falling back under gravity
+      if (!settings.reducedMotion && f > 0.35 && this.drops.length < 9 && Math.random() < s_ * 14 * f) {
+        const d = sprite('drop', { w: 6 + Math.random() * 6, x: SUPPLY.x + (Math.random() - 0.5) * 24, y: y - 4, opacity: 0.95 });
+        this.dropG.appendChild(d.el);
+        this.drops.push({ d, vx: (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 110), vy: -(150 + Math.random() * 170 * f) });
+      }
+    }
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const p = this.drops[i];
+      p.vy += 900 * s_;
+      p.d.x += p.vx * s_;
+      p.d.y += p.vy * s_;
+      p.d.rot = (Math.atan2(p.vy, p.vx) * 180) / Math.PI - 90;
+      p.d.place();
+      if (p.vy > 0 && p.d.y > y) {
+        p.d.el.remove();
+        this.drops.splice(i, 1);
+      }
     }
     if (this.swirlOn) {
       this.vortex.rot = (this.waveT * 420) % 360;
@@ -303,10 +377,12 @@ export class Tank {
   _bubble() {
     const y = this.surfaceY();
     if (TANK.yBot - y < 30) return;
-    const x = TANK.x0 + 60 + Math.random() * (TANK.w - 110);
-    const sp = sprite('bubble', { w: 9 + Math.random() * 10, x, y: TANK.yBot - 8, opacity: 0.85 });
+    const jet = this.flow > 0.2 && Math.random() < 0.75;
+    const x = jet ? SUPPLY.x + (Math.random() - 0.5) * 120 : TANK.x0 + 60 + Math.random() * (TANK.w - 110);
+    const y0 = jet ? Math.min(TANK.yBot - 8, y + 40 + Math.random() * 140) : TANK.yBot - 8;
+    const sp = sprite('bubble', { w: (jet ? 7 : 9) + Math.random() * 10, x, y: y0, opacity: 0.85 });
     this.bubbleG.appendChild(sp.el);
-    this.bubbles.push({ sp, x, y: TANK.yBot - 8, v: 45 + Math.random() * 55, ph: Math.random() * 6 });
+    this.bubbles.push({ sp, x, y: y0, v: (jet ? 70 : 45) + Math.random() * 55, ph: Math.random() * 6 });
   }
 
   fadeIn(el, ms = 400) {
@@ -380,44 +456,69 @@ export class Tank {
     this.countChip.setAttribute('opacity', 1);
   }
 
-  /** Animate water section by section (highlighted + counted). Ends EXACTLY on the line. */
+  /** Pour in / drain out in ONE continuous, natural movement (valve opens, steady flow, valve
+   *  closes). Every part line lights up as the surface passes it and the count ticks, but the
+   *  water never stops between parts. Ends EXACTLY on the line. */
   async moveWater(to, { msPerSection = 800, onSection } = {}) {
     const from = this.exactLevel || this.L.current;
     const nFrom = from.numeratorOver(this.d);
     const nTo = to.numeratorOver(this.d);
     const sign = Math.sign(nTo - nFrom);
     const steps = Math.abs(nTo - nFrom);
-    if (sign > 0) {
+    const total = Math.max(1600, steps * msPerSection);
+    const add = sign > 0;
+    if (add) {
       this.streamOn = true;
       this.filling = true;
-      this.stream.el.setAttribute('opacity', 1);
-      this.splash.el.setAttribute('opacity', 1);
     } else {
       this.swirlOn = true;
-      this.vortex.el.setAttribute('opacity', 0.95);
     }
-    this.waveAmp = 7;
-    for (let k = 1; k <= steps; k++) {
-      const n0 = nFrom + sign * (k - 1);
-      const n1 = nFrom + sign * k;
-      const sec = sign > 0 ? n0 : n1;
-      this.section(sec, sign > 0 ? 'add' : 'remove', String(k));
-      await this.scope.anim(msPerSection, (t) => {
-        this.value = (n0 + (n1 - n0) * t) / this.d;
-        this.waveAmp = Math.max(this.waveAmp, 5);
-      }, k === 1 ? (t) => t * t * (3 - 2 * t) * 0.5 + t * 0.5 : (t) => t);
-      this.value = n1 / this.d;
-      this.setCount(sign, k, (this.sections[sec].y0 + this.sections[sec].y1) / 2);
-      onSection?.(k, steps);
-    }
+    // flow profile: a quick burst as the valve opens, steady, easing off as it closes
+    const flowAt = (t) => Math.min(1, t / 0.12) * Math.min(1, (1 - t) / 0.18 + 0.15);
+    // level follows the integral of that flow (smooth start, steady middle, gentle settle)
+    const levelAt = (t) => t * t * (3 - 2 * t) * 0.35 + t * 0.65;
+    let passed = 0;
+    await this.scope.anim(total, (e, t) => {
+      const f = Math.max(0, Math.min(1, flowAt(t)));
+      if (add) this.flow = f;
+      else this.vortex.el.setAttribute('opacity', (0.95 * Math.min(1, f * 1.5)).toFixed(2));
+      const nn = nFrom + sign * steps * levelAt(t);
+      this.value = nn / this.d;
+      this.waveAmp = Math.max(this.waveAmp, 3 + 4 * f);
+      // crossed another part line? light it and tick the count (no pause)
+      const done = Math.floor(Math.abs(nn - nFrom) + 1e-6);
+      while (passed < Math.min(done, steps)) {
+        passed++;
+        const sec = add ? nFrom + passed - 1 : nFrom - passed;
+        this.setCount(sign, passed, (this.sections[sec].y0 + this.sections[sec].y1) / 2);
+        this._flashLine(add ? nFrom + passed : nFrom - passed);
+        onSection?.(passed, steps);
+      }
+    }, (t) => t);
     this.exactLevel = to;
     this.value = nTo / this.d;
-    this.streamOn = false;
-    this.filling = false;
-    this.stream.el.setAttribute('opacity', 0);
-    this.splash.el.setAttribute('opacity', 0);
-    this.swirlOn = false;
-    this.vortex.el.setAttribute('opacity', 0);
+    // the last of the stream falls in, the foam settles
+    if (add) {
+      this.streamOn = false;
+      await this.scope.anim(320, (k) => (this.flow = (1 - k) * 0.15), (k) => k);
+      this.flow = 0;
+      this.filling = false;
+      for (const el of [this.stream.el, this.plume.el, this.aerate]) el.setAttribute('opacity', 0);
+    } else {
+      this.swirlOn = false;
+      this.vortex.el.setAttribute('opacity', 0);
+    }
+  }
+
+  /** Briefly brighten the part line at numerator k (as the water surface passes it). */
+  _flashLine(k) {
+    if (k <= 0 || k >= this.d) return;
+    const ln = this.lines.children[(k - 1) * 2];
+    if (!ln) return;
+    this.scope.anim(520, (e) => {
+      ln.setAttribute('opacity', (0.4 + 0.6 * (1 - e)).toFixed(2));
+      ln.setAttribute('stroke-width', (3 + 3 * (1 - e)).toFixed(1));
+    });
   }
 
   /** Wrong-answer preview: dashed "ghost" level where that choice would end (water never moves). */
@@ -447,34 +548,30 @@ export class Tank {
     await Promise.all([this.fadeOut(this.ghost), this.fadeOut(this.ghostLine), this.fadeOut(this.diff)]);
   }
 
-  setLamp(ok) {
-    this.lampGreen.el.setAttribute('opacity', ok ? 1 : 0);
-    this.lampRed.el.setAttribute('opacity', ok ? 0 : 1);
-  }
-
   /** Already-solved look (previous tank seen from the next scene). */
   setSolved() {
     this.setLevel(this.L.target);
-    this.setLamp(true);
-    this.gateDoor.el.setAttribute('opacity', 0);
+    this.valveLever.rot = 0;
+    this.valveLever.place();
     this.setOutletWater(0.75);
   }
 
+  /** The valve opens: grab, then a firm quarter turn of the lever (across the pipe -> along it). */
   async openGate() {
-    this.setLamp(true);
-    const D = this.gateDoor;
-    const y0 = D.y;
-    await this.scope.anim(650, (t) => {
-      D.y = y0 - FISH_PIPE_W * 1.05 * t;
-      D.place();
-    }, (t) => 1 - (1 - t) ** 3);
-    D.el.setAttribute('opacity', 0);
+    const L = this.valveLever;
+    await this.scope.anim(180, (t) => {
+      L.rot = -90 - 7 * Math.sin(t * Math.PI);
+      L.place();
+    });
+    await this.scope.anim(560, (t) => {
+      L.rot = -90 + 90 * t;
+      L.place();
+    }, E.outBack);
     this.setOutletWater(0.75);
   }
 
   setOutletWater(k) {
     this.exitPipe.setWater(k);
-    this.stubWater.setAttribute('opacity', k.toFixed(2));
   }
 }
 

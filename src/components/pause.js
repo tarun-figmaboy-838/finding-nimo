@@ -33,7 +33,7 @@ export function openPause({ onRestart, onMenu, onMap, canRestart = true } = {}) 
     ]),
     h('div', { class: 'opt-row' }, [
       opt('Sound', () => (settings.muted ? 'soundOff' : 'soundOn'), () => { settings.muted = !settings.muted; save(); audio.applySettings(); }),
-      opt('Calm motion', () => (settings.reducedMotion ? 'check' : 'play'), () => { settings.reducedMotion = !settings.reducedMotion; save(); document.body.classList.toggle('reduced', settings.reducedMotion); }),
+      opt('Calm motion', () => (settings.reducedMotion ? 'pause' : 'play'), () => { settings.reducedMotion = !settings.reducedMotion; save(); document.body.classList.toggle('reduced', settings.reducedMotion); }),
     ]),
   ]);
 

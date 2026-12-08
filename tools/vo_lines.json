@@ -40,7 +40,7 @@
         ],
         "f_tut_add": [
             "fish",
-            "Add one-fourth more water to open the gate!"
+            "Add one-fourth more water to help me reach the pipe!"
         ],
         "f_perfect": [
             "fish",
@@ -104,7 +104,7 @@
         ],
         "n_t_target": [
             "narrator",
-            "The gate opens when the water reaches the target line: two-fourths."
+            "The pipe is at the target line: two-fourths."
         ],
         "n_t_gap": [
             "narrator",
@@ -144,15 +144,15 @@
         ],
         "n_q_2": [
             "narrator",
-            "The Overflow Tank. The water is at three-fourths. We need one-half."
+            "The Overflow Tank. The water is at three-fourths. We need two-fourths."
         ],
         "n_q_3": [
             "narrator",
-            "The Triple Tank. The water is at one-third. We need a full tank."
+            "The Triple Tank. The water is at one-third. We need three-thirds, a full tank."
         ],
         "n_q_4": [
             "narrator",
-            "The Pressure Tank. The water is at five-sixths. We need one-third."
+            "The Pressure Tank. The water is at five-sixths. We need two-sixths."
         ],
         "n_q_5": [
             "narrator",
@@ -164,11 +164,11 @@
         ],
         "n_q_7": [
             "narrator",
-            "The Deep Underground Station. The water is at one-fourth. We need seven-eighths."
+            "The Deep Underground Station. The water is at two-eighths. We need seven-eighths."
         ],
         "n_q_8": [
             "narrator",
-            "The Final Ocean Gate. The water is at five-sixths. We need one-sixth."
+            "The Final Ocean Gate. The tank is full: six-sixths. We need one-sixth."
         ],
         "n_ask": [
             "narrator",
@@ -204,35 +204,35 @@
         ],
         "eq_1": [
             "narrator",
-            "One-fourth plus one-half equals three-fourths!"
+            "One-fourth plus two-fourths equals three-fourths!"
         ],
         "eq_2": [
             "narrator",
-            "Three-fourths minus one-fourth equals one-half!"
+            "Three-fourths minus one-fourth equals two-fourths!"
         ],
         "eq_3": [
             "narrator",
-            "One-third plus two-thirds equals one whole!"
+            "One-third plus two-thirds equals three-thirds. One whole!"
         ],
         "eq_4": [
             "narrator",
-            "Five-sixths minus one-half equals one-third!"
+            "Five-sixths minus three-sixths equals two-sixths!"
         ],
         "eq_5": [
             "narrator",
-            "One-sixth plus two-thirds equals five-sixths!"
+            "One-sixth plus four-sixths equals five-sixths!"
         ],
         "eq_6": [
             "narrator",
-            "Seven-eighths minus one-half equals three-eighths!"
+            "Seven-eighths minus four-eighths equals three-eighths!"
         ],
         "eq_7": [
             "narrator",
-            "One-fourth plus five-eighths equals seven-eighths!"
+            "Two-eighths plus five-eighths equals seven-eighths!"
         ],
         "eq_8": [
             "narrator",
-            "Five-sixths minus two-thirds equals one-sixth!"
+            "Six-sixths minus five-sixths equals one-sixth!"
         ],
         "n_howto": [
             "narrator",
@@ -240,7 +240,7 @@
         ],
         "n_complete": [
             "narrator",
-            "Fraction adventure complete! You added and drained parts of a whole tank, and discovered equivalent fractions. Amazing work!"
+            "Fraction adventure complete! You added and drained equal parts of a whole tank with like fractions. Amazing work!"
         ]
     }
 }

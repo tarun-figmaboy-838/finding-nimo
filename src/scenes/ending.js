@@ -224,10 +224,10 @@ export class EndingScene extends Scene {
     const learned = [
       ['Adding parts of a whole tank', null],
       ['Draining (subtracting) parts', null],
-      ['Equal parts: halves, thirds, fourths, sixths, eighths', null],
-      ['Equivalent fractions', [Fraction.from('1/2'), '=', { n: 2, d: 4 }]],
+      ['Equal parts: thirds, fourths, sixths, eighths', null],
+      ['Like fractions: same denominator, count the parts', [{ n: 2, d: 8 }, '+', { n: 5, d: 8 }, '=', { n: 7, d: 8 }]],
     ].map(([t, eq]) =>
-      h('div', {}, [icon('check'), h('span', { text: t }), ...(eq ? eq.map((x) => (typeof x === 'string' ? h('span', { text: x }) : fracEl(x))) : [])]),
+      h('div', {}, [icon('fish'), h('span', { text: t }), ...(eq ? eq.map((x) => (typeof x === 'string' ? h('span', { text: x }) : fracEl(x))) : [])]),
     );
     const badges = h('div', { class: 'badges', 'aria-label': 'All eight levels completed' }, Array.from({ length: 8 }, (_, i) => h('div', { class: 'b' }, [h('span', { text: String(i + 1) })])));
     const panel = h('div', { class: 'complete-panel panel enter-pop', role: 'dialog', 'aria-label': 'Fraction Adventure Complete' }, [
@@ -236,7 +236,7 @@ export class EndingScene extends Scene {
       badges,
       h('div', { class: 'learned' }, learned),
       h('div', { class: 'row', style: { display: 'flex', gap: '20px' } }, [
-        button({ label: 'Play Again', icon: 'replay', variant: 'gold', cls: 'btn-play-idle', shine: true, onClick: () => { resetProgress(); progress.introSeen = false; save(); scenes.go('intro'); } }),
+        button({ label: 'Play Again', icon: 'restart', variant: 'gold', cls: 'btn-play-idle', shine: true, onClick: () => { resetProgress(); progress.introSeen = false; save(); scenes.go('intro'); } }),
         button({ label: 'Main Menu', icon: 'home', variant: 'cream', onClick: () => scenes.go('menu') }),
       ]),
       h('div', { class: 'endnote', text: 'Good to know: real fish need clean, safe aquatic homes like tanks, ponds and the sea. Never put a real fish in a toilet!' }),

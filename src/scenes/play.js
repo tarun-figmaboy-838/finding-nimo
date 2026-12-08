@@ -25,7 +25,10 @@ import { preloadStage, preloadEnding } from '../core/assets.js';
 import { ease as E, clamp } from '../animations/ease.js';
 import { qaSpeed } from '../core/clock.js';
 
-const QCAM = { x: 1000, y: 536, z: 1 }; // the still camera while a question is open
+// the still camera while a question is open: the tank fills the screen to the right of the
+// fill valve (world y 125) down to the dock (screen y 890), centred; the UI sits in the empty top-left corner
+const QZ = 1.25;
+const QCAM = { x: TANK.cx, y: 125 + 540 / QZ, z: QZ }; // tank centred on screen
 const FISH_SIZE = 80;
 const FISH_H = FISH_SIZE * 0.8;
 
@@ -290,7 +293,7 @@ export class PlayScene extends Scene {
 
   questionParts() {
     const L = this.L;
-    return [[this.hud.chip('water', 'Water', L.current), h('span', { text: '→' }), this.hud.chip('target', 'Target', L.target)], {}];
+    return [[this.hud.chip('water', 'Water', L.current.over(this.d)), this.hud.chip('target', 'Target', L.target.over(this.d))], {}];
   }
 
   async questionLoop() {
@@ -357,8 +360,8 @@ export class PlayScene extends Scene {
     const gap = t.sectionsBetween(L.current, L.target);
     if (this.attempts >= 2) {
       gap.forEach((s, n) => t.section(s, 'gap', this.attempts >= 3 ? String(n + 1) : null));
-      this.hud.setHint(this.attempts >= 3 ? `Count the parts in the gap — each part is <b>1/${this.d}</b> of the tank.` : 'Look at the <b>gap</b> between the water and the target line.');
       await this.say(this.attempts >= 3 ? 'n_hint_count' : 'n_hint_gap');
+      this.hud.setHint(this.attempts >= 3 ? `Count the parts in the gap — each part is <b>1/${this.d}</b> of the tank.` : 'Look at the <b>gap</b> between the water and the target line.');
     } else {
       this.hud.setHint(wrongOp ? (L.action === 'add' ? 'The water is <b>below</b> the target line.' : 'The water is <b>above</b> the target line.') : 'Check the water level and the target line again.');
     }
@@ -379,7 +382,7 @@ export class PlayScene extends Scene {
     t.clearSections();
     await sc.wait(450);
     this.dock.show(false);
-    this.hud.setCard(null);
+    this.setInstruction(null); // solved: the question never comes back on its way out
     // 4. the right valve turns (camera visits it)
     const add = action === 'add';
     const valve = add ? t.inletValve : t.drainValve;
@@ -397,7 +400,7 @@ export class PlayScene extends Scene {
     f.setExpression(add ? 'up' : 'worried');
     const n = chosen.numeratorOver(this.d);
     await t.moveWater(L.target, {
-      msPerSection: Math.max(520, 1500 / n),
+      msPerSection: Math.max(650, 1900 / n),
       onSection: (kk) => {
         sfx.tick();
         this.mech.onDrain?.(kk / n);
@@ -433,14 +436,7 @@ export class PlayScene extends Scene {
     const d = this.d;
     const res = L.target.over(d);
     const opF = chosen.over(d);
-    const why = chosen.d !== d || L.current.d !== d || L.target.d !== d;
-    const eqEl = equationPanel(this.ui, {
-      a: L.current,
-      op: action === 'add' ? '+' : '−',
-      b: chosen,
-      result: L.target,
-      why: why && (opF.n !== chosen.n || opF.d !== chosen.d) ? [h('span', { text: 'because' }), fracEl(chosen), h('span', { text: '=' }), fracEl(opF)] : null,
-    });
+    const eqEl = equationPanel(this.ui, { a: L.current.over(d), op: action === 'add' ? '+' : '−', b: opF, result: res, why: null });
     // the moved sections stay highlighted while the equation is read
     t.sectionsBetween(L.current, L.target).forEach((s) => t.section(s, 'equiv'));
     if (L.vo.equivalence) await this.say(L.vo.equivalence, { hold: 150 });
@@ -509,21 +505,23 @@ export class PlayScene extends Scene {
     this.toast(true);
     await cam.to({ x: 990, y: 470, z: 0.8 }, 1400);
     this.toast(false);
-    // Screen 06: the way out is locked. The fish tries the gate and bounces back.
-    await cam.to({ x: TANK.x1 - 20, y: t.exit.y - 60, z: 1.3 }, 1100);
+    // Screen 06: the exit pipe is higher than the water. The fish tries, and falls back.
+    await cam.to({ x: TANK.x1 - 40, y: (t.exit.y + this.waterY) / 2, z: 1.3 }, 1100);
     f.setExpression('excited');
-    await f.swimTo(TANK.x1 - 56, t.exit.y, 650, E.inOutSine);
+    await f.swimTo(TANK.x1 - 70, this.homeSpot().y, 500);
+    this.inTank = false;
+    const y0 = f.y;
     sfx.boing();
-    f.squash(0.75, 1.2, 300);
-    this.cam.shake(5, 200);
-    const x0 = f.x;
-    await sc.anim(520, (k) => (f.x = x0 - Math.sin(k * Math.PI * 0.5) * 90), E.outBack);
+    f.squash(0.8, 1.2, 300);
+    await sc.anim(700, (k) => (f.y = y0 - Math.sin(k * Math.PI) * (y0 - t.exit.y - 20)), (k) => k);
+    sfx.splash(0.6);
+    this._splash(f.x, this.waterY);
+    this.inTank = true;
     f.setExpression('worried');
     await this.say('f_more');
     // the target line and the exit lamp: water must reach the line to open the gate
     await t.fadeIn(t.targetLine, 400);
     sfx.pop();
-    t.setLamp(false);
     await sc.wait(400);
 
     // Screen 07 — 1. the tank as one whole in four equal parts

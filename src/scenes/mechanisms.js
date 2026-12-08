@@ -27,49 +27,21 @@ export function buildMechanism(kind, ctx) {
   if (kind === 'goldenValve') {
     // L1: a bigger golden valve on the fill line (it turns before the water rises)
     tank.inletValve.el.remove();
-    const v = sprite('valve', { w: 74, x: SUPPLY.x, y: SUPPLY.valveY - 4 });
+    const v = sprite('valve', { w: 68, x: SUPPLY.x, y: SUPPLY.valveY });
     layer.appendChild(v.el);
     tank.inletValve = v;
     return M;
   }
 
-  if (kind === 'lowerGate') {
-    // L2: two gold bolts on the wall lock the outlet; they slide out one by one
-    const bolts = [-1, 1].map((d) => {
-      const b = sprite('bolt', { h: 40, x: WM, y: ey + d * 64, rot: 90 });
-      layer.appendChild(b.el);
-      return { b, d };
-    });
-    M.reward = async () => {
-      for (const { b, d } of bolts) {
-        sfx.unlock();
-        const y0 = b.y;
-        await scope.anim(320, (t) => {
-          b.y = y0 + d * 40 * t;
-          b.place();
-        }, E.outBack);
-        await scope.wait(120);
-      }
-      await Promise.all(bolts.map(({ b }) => scope.anim(260, (t) => b.el.setAttribute('opacity', (1 - t).toFixed(2)))));
-    };
-    return M;
-  }
-
-  if (kind === 'floatLever') {
-    // L3: a float lever bolted to the wall trips when the tank is full
-    const lever = sprite('lever', { w: 92, ax: 0.22, ay: 0.86, x: WM - 6, y: ey - 150, rot: -30 });
-    layer.appendChild(lever.el);
-    M.reward = async () => {
-      sfx.clank();
-      await spin(lever, 60, 520, E.outBack);
-    };
+  if (kind === 'lowerGate' || kind === 'floatLever') {
+    // L2 / L3: the outlet's ball valve alone (no props on the wall that connect to nothing)
     return M;
   }
 
   if (kind === 'pressureGauge') {
     // L4: pressure gauge on the outlet; needle swings from red to green as it drains
-    const gx = WR + 120, gy = ey - 170;
-    const stub = pipeRun([[gx, gy + 40], [gx, ey - FISH_PIPE_W / 2 + 4]], { kind: 'metal', w: 30, capStart: false, capEnd: false });
+    const gx = WR + 330, gy = ey + 170; // under the outlet pipe, right of the valve
+    const stub = pipeRun([[gx, ey + FISH_PIPE_W / 2 - 4], [gx, gy - 40]], { kind: 'metal', w: 30, capStart: false, capEnd: false });
     const gauge = sprite('gauge', { w: 132, x: gx, y: gy });
     const needle = sprite('needle', { h: 62, ax: 0.2, ay: 0.85, x: gx, y: gy + 8, rot: 70 });
     layer.append(stub.front, gauge.el, needle.el);
@@ -87,63 +59,19 @@ export function buildMechanism(kind, ctx) {
     return M;
   }
 
-  if (kind === 'floatingPlatform') {
-    // L5: the old reservoir's hand pump sits on the outlet pipe and primes it
-    const pump = sprite('pump', { w: 92, ax: 0.5, ay: 0.96, x: WR + 150, y: ey - FISH_PIPE_W / 2 + 6 });
-    layer.appendChild(pump.el);
-    M.reward = async () => {
-      for (let i = 0; i < 3; i++) {
-        sfx.squeak();
-        await scope.anim(240, (t) => {
-          pump.sy = 1 - Math.sin(t * Math.PI) * 0.1;
-          pump.place();
-        });
-      }
-    };
-    return M;
-  }
-
-  if (kind === 'valveChain') {
-    // L6: the valve factory — three valves open in order, each lighting its lamp
-    const y = ey - 200;
-    const xs = [WR + 70, WR + 180, WR + 290];
-    const line = pipeRun([[X1 + 4, y], [WR + 340, y]], { kind: 'metal', w: 28, capStart: false, capEnd: true });
-    back.appendChild(line.front);
-    const units = xs.map((x) => {
-      const v = sprite('valve', { w: 66, x, y });
-      const red = sprite('lamp_red', { w: 30, x: x + 46, y });
-      const green = sprite('lamp_green', { w: 30, x: x + 46, y, opacity: 0 });
-      layer.append(v.el, red.el, green.el);
-      return { v, red, green };
-    });
-    M.reward = async () => {
-      for (const u of units) {
-        sfx.valve(1);
-        await spin(u.v, 300, 520);
-        u.red.el.setAttribute('opacity', 0);
-        u.green.el.setAttribute('opacity', 1);
-        sfx.tick();
-        await scope.wait(110);
-      }
-    };
+  if (kind === 'floatingPlatform' || kind === 'valveChain') {
+    // L5 / L6: the outlet's ball valve alone (no dead-end pipes, lamps or loose props)
     return M;
   }
 
   if (kind === 'waterLift') {
-    // L7: the deep station's main outlet valve, mounted on the exit pipe
-    const v = sprite('valve', { w: 96, x: WR + 170, y: ey });
-    layer.appendChild(v.el);
-    M.reward = async () => {
-      sfx.valve(2);
-      await spin(v, 720, 1300);
-      sfx.clank();
-    };
+    // L7: the outlet's own ball valve is the machine here (no second valve on the same pipe)
     return M;
   }
 
   if (kind === 'floodgate') {
-    // L8: the massive ocean floodgate on the final outlet; locks release one by one
-    const fx = WR + 250;
+    // L8: the last outlet leads to the sea: ocean light glows down the pipe when the valve opens
+    const fx = WR + 378;
     const lightId = 'oceanLightGrad';
     const lightDefs = s('defs', {}, [
       s('radialGradient', { id: lightId, cx: 0.5, cy: 0.5, r: 0.5 }, [
@@ -154,32 +82,11 @@ export function buildMechanism(kind, ctx) {
     ]);
     const light = s('ellipse', { cx: fx + 380, cy: ey, rx: 700, ry: 420, fill: `url(#${lightId})`, opacity: 0.12 });
     back.append(lightDefs, light);
-    const gate = sprite('floodgate', { w: 190, x: fx, y: ey });
-    const locks = [-60, 0, 60].map((dy) => {
-      const b = sprite('bolt', { h: 36, x: fx - 98, y: ey + dy * 0.9 });
-      layer.appendChild(b.el);
-      return b;
-    });
-    layer.appendChild(gate.el);
+    // the outlet's ball valve is the gate; the reward is the ocean light pouring in down the pipe
     M.light = light;
     M.reward = async () => {
-      for (const b of locks) {
-        sfx.unlock();
-        const x0 = b.x;
-        await scope.anim(300, (t) => {
-          b.x = x0 - 40 * t;
-          b.place();
-          b.el.setAttribute('opacity', (1 - t * 0.85).toFixed(2));
-        }, E.outBack);
-        await scope.wait(160);
-      }
       sfx.gate();
-      await scope.anim(1600, (t) => {
-        gate.sx = 1 - 0.82 * t;
-        gate.x = fx + 70 * t;
-        gate.place();
-        light.setAttribute('opacity', (0.12 + 0.88 * t).toFixed(3));
-      }, E.inOutSine);
+      await scope.anim(1400, (t) => light.setAttribute('opacity', (0.12 + 0.88 * t).toFixed(3)), E.inOutSine);
     };
     return M;
   }

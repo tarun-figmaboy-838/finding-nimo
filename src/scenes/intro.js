@@ -43,9 +43,12 @@ export class IntroScene extends Scene {
     this.girl = new Girl(this.scope, { x: -760, y: FLOOR_Y + 14, scale: GIRL_K });
     mid.append(this.girl.el);
     this.fishG = fish;
-    this.fish = new Fish(this.scope, { size: 40, expression: 'happy' });
+    this.fish = new Fish(this.scope, { size: 27, expression: 'happy' });
     this.fish.hover = false;
-    fish.appendChild(this.fish.el);
+    // while carried the fish swims INSIDE the bowl: clipped to the painted bowl water
+    this.bowlClip = s('ellipse', { cx: 0, cy: 0, rx: 1, ry: 1 });
+    this.carryG = g({ 'clip-path': 'url(#introBowlWater)', opacity: 0.92 }, [this.fish.el]);
+    fish.append(s('defs', {}, [s('clipPath', { id: 'introBowlWater' }, [this.bowlClip])]), this.carryG);
     fish.appendChild(this.house.toiletG); // toilet front of the flying fish; vortex inside it
     for (const st of this.stages) front.appendChild(st.front);
     this.fxG = g();
@@ -70,10 +73,18 @@ export class IntroScene extends Scene {
     this.carry = true;
     this.scope.tick(() => {
       if (!this.carry) return;
-      const b = this.girl.bowl();
-      this.fish.x = b.x + Math.sin(clock.time / 400) * 6;
-      this.fish.y = b.y + 6;
-      this.fish.facing = Math.sin(clock.time / 1600) > 0 ? 1 : -1;
+      const b = this.girl.bowl(), k = GIRL_K, f = this.girl.facing;
+      // water of the painted bowl: centre (-3, +13), radii 31 x 21 (atlas px) from the bowl anchor
+      const cx = b.x - 3 * k * f, cy = b.y + 13 * k;
+      this.bowlClip.setAttribute('cx', cx.toFixed(1));
+      this.bowlClip.setAttribute('cy', cy.toFixed(1));
+      this.bowlClip.setAttribute('rx', (31 * k).toFixed(1));
+      this.bowlClip.setAttribute('ry', (21 * k).toFixed(1));
+      // swims in the clear upper water, above her hands
+      const sw = Math.sin(clock.time / 520);
+      this.fish.x = cx + (9 + sw * 6) * k * f;
+      this.fish.y = cy - 6 * k + Math.sin(clock.time / 330) * 1.5;
+      this.fish.facing = Math.cos(clock.time / 520) > 0 ? f : -f;
     });
   }
 
@@ -108,6 +119,8 @@ export class IntroScene extends Scene {
     fish.setExpression('shocked');
     sfx.whistleUp(0.9);
     this.carry = false;
+    this.carryG.removeAttribute('clip-path'); // out of the bowl
+    this.carryG.setAttribute('opacity', 1);
     // the fish's comic arc from the bowl into the toilet water
     const a = girl.bowl();
     const b = { x: TOILET.water.x, y: TOILET.water.y + 6 };
@@ -193,19 +206,32 @@ export class IntroScene extends Scene {
   async bowlShot() {
     const sc = this.scope, B = MANIFEST.bowlTop;
     const k = 1920 / B.w;
+    const oy = (1080 - B.h * k) / 2;
     const [wx, wy, rx, ry] = B.water.map((v) => v * k);
+    const dx = wx, dy = wy + 15 * k; // the drain hole sits a little below the water centre
     const shot = g({ opacity: 0 });
     const zoom = g();
-    const vortex = sprite('vortex', { w: rx * 2.1, x: wx, y: wy, opacity: 0 });
-    vortex.sy = ry / rx;
-    vortex.place();
+    // the painted vortex is round: spin it INSIDE an oval scale centred on the drain, so the
+    // spiral always fills exactly the oval water (clipped to it), never wobbling out of the bowl
+    const R = Math.max(rx, ry * (rx / ry)) * 1.16;
+    const vortex = sprite('vortex', { w: R * 2, x: 0, y: 0 });
+    const spin = g({}, [vortex.el]);
+    const oval = g({ transform: `translate(${dx} ${dy}) scale(1 ${(ry / rx).toFixed(4)})`, opacity: 0 }, [spin]);
+    const funnel = s('ellipse', { cx: dx, cy: dy, rx: 1, ry: 1, fill: 'url(#bowlFunnel)', opacity: 0 });
     const fish = new Fish(sc, { size: 230, expression: 'dizzy', x: wx - 70, y: wy + 30 });
     fish.hover = false;
     const ring = sprite('ripple', { w: 300, x: wx - 70, y: wy + 40, opacity: 0.8 });
     zoom.append(
-      s('image', { href: url('assets/bg/bowl_top.webp'), x: 0, y: (1080 - B.h * k) / 2, width: 1920, height: B.h * k, preserveAspectRatio: 'none' }),
-      s('defs', {}, [s('clipPath', { id: 'bowlTopWater' }, [s('ellipse', { cx: wx, cy: wy + (1080 - B.h * k) / 2, rx, ry })])]),
-      g({ 'clip-path': 'url(#bowlTopWater)' }, [g({ transform: `translate(0 ${(1080 - B.h * k) / 2})` }, [ring.el, vortex.el, fish.el])]),
+      s('image', { href: url('assets/bg/bowl_top.webp'), x: 0, y: oy, width: 1920, height: B.h * k, preserveAspectRatio: 'none' }),
+      s('defs', {}, [
+        s('clipPath', { id: 'bowlTopWater' }, [s('ellipse', { cx: wx, cy: wy + oy, rx, ry })]),
+        s('radialGradient', { id: 'bowlFunnel' }, [
+          s('stop', { offset: 0, 'stop-color': '#0b2a3d', 'stop-opacity': 0.95 }),
+          s('stop', { offset: 0.45, 'stop-color': '#174a66', 'stop-opacity': 0.55 }),
+          s('stop', { offset: 1, 'stop-color': '#2a7aa0', 'stop-opacity': 0 }),
+        ]),
+      ]),
+      g({ 'clip-path': 'url(#bowlTopWater)' }, [g({ transform: `translate(0 ${oy})` }, [ring.el, oval, funnel, fish.el])]),
     );
     shot.appendChild(zoom);
     this.root.appendChild(shot);
@@ -223,18 +249,25 @@ export class IntroScene extends Scene {
     });
     fish.setExpression('shocked');
     sfx.swirl(2.6);
-    // the water swirls; the fish spirals in and down the drain while the view leans in
-    await sc.anim(2400, (t) => {
-      vortex.el.setAttribute('opacity', Math.min(1, t * 2.2).toFixed(2));
-      vortex.rot = t * 1260;
-      vortex.place();
-      const r = (1 - t) ** 1.25, ang = Math.PI * 0.8 + t * Math.PI * 7;
-      fish.x = wx + Math.cos(ang) * rx * 0.5 * r;
-      fish.y = wy + Math.sin(ang) * ry * 0.5 * r;
-      fish.rot = t * 1440;
+    // the water swirls faster and faster; the fish spirals in along the oval and down the drain
+    const x0 = fish.x - dx, y0 = fish.y - dy;
+    const a0 = Math.atan2(y0 / ry, x0 / rx), r0 = Math.min(0.85, Math.hypot(x0 / rx, y0 / ry));
+    await sc.anim(2600, (t) => {
+      const e = t * t;
+      oval.setAttribute('opacity', Math.min(0.82, t * 2.4).toFixed(2));
+      spin.setAttribute('transform', `rotate(${(-e * 1500).toFixed(1)})`);
+      const fr = 0.12 + 0.5 * t;
+      funnel.setAttribute('rx', (rx * fr).toFixed(1));
+      funnel.setAttribute('ry', (ry * fr).toFixed(1));
+      funnel.setAttribute('opacity', Math.min(1, t * 1.6).toFixed(2));
+      const r = r0 * (1 - t) ** 1.3, ang = a0 - e * Math.PI * 7;
+      fish.x = dx + Math.cos(ang) * rx * r;
+      fish.y = dy + Math.sin(ang) * ry * r;
+      fish.rot = -e * 1440;
       fish.size = 230 * (1 - t * 0.94);
+      fish.el.setAttribute('opacity', t > 0.85 ? ((1 - t) / 0.15).toFixed(2) : 1);
       zoom.setAttribute('transform', `translate(960 540) scale(${(1 + 0.3 * t).toFixed(4)}) translate(-960 -540)`);
-    }, E.inQuad);
+    }, (t) => t);
     fish.el.setAttribute('opacity', 0);
     sfx.whoosh(1.1, true);
     await sc.wait(200);

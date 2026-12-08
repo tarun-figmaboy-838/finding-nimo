@@ -95,8 +95,8 @@ export class Dock {
     this.onConfirm = onConfirm;
     this.locked = true;
 
-    this.addBtn = addCheck(button({ label: 'Add Water', icon: 'addWater', variant: 'cyan', cls: 'btn-action', sound: 'select', onClick: () => this.pickAction('add') }));
-    this.drainBtn = addCheck(button({ label: 'Drain Water', icon: 'drainWater', variant: 'teal', cls: 'btn-action', sound: 'select', onClick: () => this.pickAction('drain') }));
+    this.addBtn = addCheck(button({ label: 'Add Water', icon: 'addWater', variant: 'blue', cls: 'btn-action', sound: 'select', onClick: () => this.pickAction('add') }));
+    this.drainBtn = addCheck(button({ label: 'Drain Water', icon: 'drainWater', variant: 'orange', cls: 'btn-action', sound: 'select', onClick: () => this.pickAction('drain') }));
     this.addBtn.setAttribute('aria-keyshortcuts', 'A');
     this.drainBtn.setAttribute('aria-keyshortcuts', 'D');
     this.fracBtns = options.map((o, i) => {
@@ -104,7 +104,7 @@ export class Dock {
       b.setAttribute('aria-keyshortcuts', String(i + 1));
       return b;
     });
-    this.confirmBtn = button({ label: 'Confirm', icon: 'check', variant: 'gold', cls: 'btn-confirm', sound: null, onClick: () => this._confirm() });
+    this.confirmBtn = button({ label: 'Confirm', variant: 'green', cls: 'btn-confirm', sound: null, onClick: () => this._confirm() });
     this.confirmBtn.disabled = true;
 
     const grp = (n, label, kids, cls = 'dock-row') => h('div', { class: 'dock-group', role: 'group', 'aria-label': label }, [h('div', { class: cls }, kids)]);

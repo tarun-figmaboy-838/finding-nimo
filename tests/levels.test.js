@@ -8,17 +8,24 @@ test('every stage passes automatic validation', () => {
   assert.deepEqual(validateAll(ALL_STAGES), []);
 });
 
-// The brief's answer table, checked independently of the config.
+// The answer table (like fractions only), checked independently of the config.
 const BRIEF = [
-  [1, 'add', '1/4', '3/4', '1/2', 4],
-  [2, 'drain', '3/4', '1/2', '1/4', 4],
-  [3, 'add', '1/3', '1', '2/3', 3],
-  [4, 'drain', '5/6', '1/3', '1/2', 6],
-  [5, 'add', '1/6', '5/6', '2/3', 6],
-  [6, 'drain', '7/8', '3/8', '1/2', 8],
-  [7, 'add', '1/4', '7/8', '5/8', 8],
-  [8, 'drain', '5/6', '1/6', '2/3', 6],
+  [1, 'add', '1/4', '3/4', '2/4', 4],
+  [2, 'drain', '3/4', '2/4', '1/4', 4],
+  [3, 'add', '1/3', '3/3', '2/3', 3],
+  [4, 'drain', '5/6', '2/6', '3/6', 6],
+  [5, 'add', '1/6', '5/6', '4/6', 6],
+  [6, 'drain', '7/8', '3/8', '4/8', 8],
+  [7, 'add', '2/8', '7/8', '5/8', 8],
+  [8, 'drain', '6/6', '1/6', '5/6', 6],
 ];
+
+test('every stage uses like fractions only (one denominator for water, target and choices)', () => {
+  for (const cfg of ALL_STAGES) {
+    const dens = [cfg.current, cfg.target, cfg.answer, ...cfg.options].map((s) => Number(String(s).split('/')[1]));
+    assert.equal(new Set(dens).size, 1, `${cfg.name}: ${dens.join(',')}`);
+  }
+});
 
 for (const [id, action, cur, tgt, ans, divs] of BRIEF) {
   test(`level ${id}: ${action} ${ans} takes ${cur} to ${tgt} in ${divs} equal sections`, () => {

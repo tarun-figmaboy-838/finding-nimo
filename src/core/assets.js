@@ -20,8 +20,8 @@ export const BG = {
   soil4: 'assets/bg/soil4.webp',
   soil4_fade: 'assets/bg/soil4_fade.webp',
 };
-const SPRITES_EARLY = ['girl', 'fish', 'toilet', 'duck', 'puddle', 'mat', 'tank', 'glass_straight', 'glass_elbow', 'metal_straight', 'metal_elbow', 'valve', 'bolt', 'lamp_red', 'lamp_green', 'pebbles', 'bubble', 'vortex', 'splash', 'stream', 'outlet', 'floodgate'];
-const UI_ALL = ['btn_gold', 'btn_cyan', 'btn_teal', 'btn_square', 'btn_round', 'panel_cream', 'panel_navy', 'bubble', 'badge_check', 'flag_target', 'arrow_water', 'progress'];
+const SPRITES_EARLY = ['girl', 'fish', 'toilet', 'duck', 'puddle', 'mat', 'tank', 'glass_straight', 'glass_elbow', 'metal_straight', 'metal_elbow', 'valve', 'bolt', 'lamp_red', 'lamp_green', 'pebbles', 'bubble', 'vortex', 'splash', 'stream', 'bubbles', 'drop', 'outlet', 'floodgate', 'valve_body', 'valve_lever'];
+const UI_ALL = ['btn_gold', 'btn_grey', 'btn_blue', 'btn_orange', 'btn_green', 'btn_square_gold', 'title_logo', 'btn_play', 'btn_cyan', 'btn_teal', 'btn_square', 'btn_round', 'panel_cream', 'panel_navy', 'bubble', 'badge_check', 'flag_target', 'arrow_water', 'progress'];
 
 function loadImg(src) {
   return new Promise((resolve) => {

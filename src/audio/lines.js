@@ -27,8 +27,8 @@ export const LINES = {
   },
   "f_tut_add": {
     "speaker": "fish",
-    "text": "Add one-fourth more water to open the gate!",
-    "dur": 1.94
+    "text": "Add one-fourth more water to help me reach the pipe!",
+    "dur": 2.24
   },
   "f_perfect": {
     "speaker": "fish",
@@ -107,8 +107,8 @@ export const LINES = {
   },
   "n_t_target": {
     "speaker": "narrator",
-    "text": "The gate opens when the water reaches the target line: two-fourths.",
-    "dur": 3.65
+    "text": "The pipe is at the target line: two-fourths.",
+    "dur": 2.62
   },
   "n_t_gap": {
     "speaker": "narrator",
@@ -157,18 +157,18 @@ export const LINES = {
   },
   "n_q_2": {
     "speaker": "narrator",
-    "text": "The Overflow Tank. The water is at three-fourths. We need one-half.",
-    "dur": 4.19
+    "text": "The Overflow Tank. The water is at three-fourths. We need two-fourths.",
+    "dur": 4.31
   },
   "n_q_3": {
     "speaker": "narrator",
-    "text": "The Triple Tank. The water is at one-third. We need a full tank.",
-    "dur": 3.91
+    "text": "The Triple Tank. The water is at one-third. We need three-thirds, a full tank.",
+    "dur": 4.87
   },
   "n_q_4": {
     "speaker": "narrator",
-    "text": "The Pressure Tank. The water is at five-sixths. We need one-third.",
-    "dur": 4.08
+    "text": "The Pressure Tank. The water is at five-sixths. We need two-sixths.",
+    "dur": 4.4
   },
   "n_q_5": {
     "speaker": "narrator",
@@ -182,13 +182,13 @@ export const LINES = {
   },
   "n_q_7": {
     "speaker": "narrator",
-    "text": "The Deep Underground Station. The water is at one-fourth. We need seven-eighths.",
-    "dur": 4.55
+    "text": "The Deep Underground Station. The water is at two-eighths. We need seven-eighths.",
+    "dur": 4.53
   },
   "n_q_8": {
     "speaker": "narrator",
-    "text": "The Final Ocean Gate. The water is at five-sixths. We need one-sixth.",
-    "dur": 4.48
+    "text": "The Final Ocean Gate. The tank is full: six-sixths. We need one-sixth.",
+    "dur": 4.98
   },
   "n_ask": {
     "speaker": "narrator",
@@ -232,43 +232,43 @@ export const LINES = {
   },
   "eq_1": {
     "speaker": "narrator",
-    "text": "One-fourth plus one-half equals three-fourths!",
-    "dur": 2.63
+    "text": "One-fourth plus two-fourths equals three-fourths!",
+    "dur": 2.66
   },
   "eq_2": {
     "speaker": "narrator",
-    "text": "Three-fourths minus one-fourth equals one-half!",
-    "dur": 2.63
+    "text": "Three-fourths minus one-fourth equals two-fourths!",
+    "dur": 2.76
   },
   "eq_3": {
     "speaker": "narrator",
-    "text": "One-third plus two-thirds equals one whole!",
-    "dur": 2.24
+    "text": "One-third plus two-thirds equals three-thirds. One whole!",
+    "dur": 3.21
   },
   "eq_4": {
     "speaker": "narrator",
-    "text": "Five-sixths minus one-half equals one-third!",
-    "dur": 2.61
+    "text": "Five-sixths minus three-sixths equals two-sixths!",
+    "dur": 3.11
   },
   "eq_5": {
     "speaker": "narrator",
-    "text": "One-sixth plus two-thirds equals five-sixths!",
-    "dur": 2.85
+    "text": "One-sixth plus four-sixths equals five-sixths!",
+    "dur": 3.02
   },
   "eq_6": {
     "speaker": "narrator",
-    "text": "Seven-eighths minus one-half equals three-eighths!",
-    "dur": 2.78
+    "text": "Seven-eighths minus four-eighths equals three-eighths!",
+    "dur": 2.8
   },
   "eq_7": {
     "speaker": "narrator",
-    "text": "One-fourth plus five-eighths equals seven-eighths!",
-    "dur": 2.75
+    "text": "Two-eighths plus five-eighths equals seven-eighths!",
+    "dur": 2.66
   },
   "eq_8": {
     "speaker": "narrator",
-    "text": "Five-sixths minus two-thirds equals one-sixth!",
-    "dur": 2.77
+    "text": "Six-sixths minus five-sixths equals one-sixth!",
+    "dur": 2.95
   },
   "n_howto": {
     "speaker": "narrator",
@@ -277,7 +277,7 @@ export const LINES = {
   },
   "n_complete": {
     "speaker": "narrator",
-    "text": "Fraction adventure complete! You added and drained parts of a whole tank, and discovered equivalent fractions. Amazing work!",
-    "dur": 7.32
+    "text": "Fraction adventure complete! You added and drained equal parts of a whole tank with like fractions. Amazing work!",
+    "dur": 6.43
   }
 };

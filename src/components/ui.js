@@ -50,8 +50,8 @@ export function setIcon(btn, name) {
   if (img) img.src = iconSrc(name);
 }
 
+/** Selection is shown by the plate itself (gold tile / the other choice fades): no check badges. */
 export function addCheck(btn) {
-  btn.appendChild(h('span', { class: 'check' }));
   return btn;
 }
 
