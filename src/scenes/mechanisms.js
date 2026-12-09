@@ -1,16 +1,14 @@
 // Level-specific reward machines (brief §08), built only from painted sprites.
 // Each sits on the right of the tank next to the exit it controls, stays still
 // while the player is thinking, and plays a short SEQUENTIAL reward.
-import { s, g } from '../utils/svg.js';
+import { s } from '../utils/svg.js';
 import { sprite } from '../core/sprite.js';
-import { TANK, SUPPLY, FISH_PIPE_W, FRAME } from '../components/tank.js';
+import { SUPPLY, FISH_PIPE_W, FRAME } from '../components/tank.js';
 import { pipeRun } from '../components/pipes.js';
 import { sfx } from '../audio/sfx.js';
 import { ease as E } from '../animations/ease.js';
 
-const X1 = TANK.x1;
 const WR = FRAME.wallR; // outer face of the right wall
-const WM = (TANK.x1 + FRAME.wallR) / 2; // middle of the right wall section
 
 export function buildMechanism(kind, ctx) {
   const { tank, scope, layer, back } = ctx;

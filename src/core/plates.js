@@ -19,7 +19,6 @@ const RULES = [
   ['.btn-cyan', 'btn_cyan'],
   ['.btn-teal', 'btn_teal'],
   ['.btn-cream', 'btn_square'],
-  ['.hint-chip', 'panel_navy'],
   ['.caption-bar', 'panel_navy'],
   ['.panel-deep', 'panel_navy'],
   ['.panel', 'panel_cream'],

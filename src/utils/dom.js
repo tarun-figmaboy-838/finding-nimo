@@ -29,5 +29,4 @@ export function fracEl(f, cls = '') {
   ]);
 }
 
-export const rand = (a, b) => a + Math.random() * (b - a);
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];

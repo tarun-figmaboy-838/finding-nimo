@@ -57,9 +57,8 @@ html, body {
 }
 #world { position: absolute; inset: 0; display: block; } /* no will-change here: measured, it doubled GPU cost (the SVG scene re-rasterised as one huge layer) */
 #ui { will-change: transform; }
-#ui, #fx { position: absolute; inset: 0; pointer-events: none; }
-#ui > *, #fx > * { pointer-events: none; }
-#fx { z-index: 60; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: none; }
 .scene-ui { position: absolute; inset: 0; }
 .scene-ui-out { transition: opacity 0.4s var(--soft); opacity: 0; }
 .interactive, .interactive * { pointer-events: auto; }
@@ -68,8 +67,6 @@ html, body {
 svg text { font-family: var(--font-ui); }
 
 /* fade-to-black / white used by scene cuts */
-.fade-veil { position: absolute; inset: 0; background: #0f2431; opacity: 0; transition: opacity 0.5s var(--soft); }
-.fade-veil.on { opacity: 1; }
 
 /* ---------- Painted icons ---------- */
 img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex: none; pointer-events: none; -webkit-user-drag: none; }
@@ -144,7 +141,6 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 @keyframes enterRise { from { translate: 0 220px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 .enter-pop { animation: enterPop 0.55s var(--spring) both; }
 @keyframes enterPop { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }
-.enter-fade { animation: enterFade 0.5s var(--soft) both; }
 @keyframes enterFade { from { opacity: 0; } to { opacity: 1; } }
 .leave-fade { animation: leaveFade 0.35s var(--soft) both; }
 @keyframes leaveFade { to { opacity: 0; translate: 0 16px; } }
@@ -155,17 +151,9 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .hud { position: absolute; inset: 0; }
 /* the left column holds the HUD buttons, the question card and hints, so the tank gets the rest of the screen */
 .hud-top { position: absolute; left: 30px; top: 16px; width: 440px; height: 100px; display: flex; align-items: flex-start; justify-content: flex-start; }
-.hud-progress { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 2px; min-width: 420px; }
-.hud-progress .title { font-family: var(--font-ui); font-weight: 600; font-size: 23px; color: var(--cream); display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
-.hud-progress .title b { color: var(--gold-light); font-weight: 700; }
-.steps { display: flex; gap: 8px; align-items: center; height: 40px; }
-.steps .st { width: 36px; height: 36px; display: grid; place-items: center; flex: none; }
-.steps .st img { width: 100%; height: 100%; object-fit: contain; }
-.steps .st.todo img { width: 24px; height: 24px; opacity: 0.45; }
-.steps .st.now { width: 44px; height: 44px; background: var(--p-round) center / contain no-repeat; padding: 6px 6px 9px; animation: breathe 2.2s ease-in-out infinite; }
 .hud-buttons { display: flex; gap: 14px; pointer-events: auto; }
 
-/* left column: the question card, then the live equation board under it */
+/* left column: the question card (the equation board sits above the tank) */
 .q-col { position: absolute; left: 30px; top: 124px; width: 510px; display: flex; flex-direction: column; gap: 14px; pointer-events: none; }
 .question {
   position: relative;
@@ -173,10 +161,6 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
   display: flex; align-items: center; gap: 18px;
   font-family: var(--font-ui); font-weight: 600; font-size: 33px; line-height: 1.15;
 }
-.question .q-icon { flex: none; width: 60px; height: 56px; display: grid; place-items: center; }
-.question .q-icon img.icon { width: 56px; height: 52px; }
-.question.narrating .q-icon { animation: talkPulse 0.6s ease-in-out infinite alternate; }
-@keyframes talkPulse { to { transform: scale(1.1); } }
 .question .q-text { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 /* the question is the fish's request, shown like an order: the amount it needs as a big chip
    (same gold as the target line on the glass), its line below, then a short instruction */
@@ -186,7 +170,6 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .question .q-amount .q-unit { font-size: 30px; }
 .question .q-line { font: 600 29px/1.3 var(--font-ui); color: var(--ink); }
 .question .q-line .frac { font-size: 0.9em; margin: 0 2px; }
-.question .q-sub { width: 100%; margin-top: 6px; padding-top: 8px; border-top: 3px dashed rgba(25, 49, 63, 0.16); font: 700 23px/1.25 var(--font-body); color: var(--teal); }
 .question .q-hint { font: 700 27px/1.3 var(--font-ui); color: var(--teal); }
 .question .q-hint .frac { font-size: 0.9em; margin: 0 2px; }
 .question.oops { filter: drop-shadow(0 0 12px rgba(242, 116, 101, 0.9)); } /* a wrong answer: soft coral glow */
@@ -198,9 +181,9 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .kw-drain { color: #b4520b; }
 .kw-action { color: #2d7a22; }
 .kw-idea { color: #a1243f; }
-.hint-chip .kw-frac, .caption-bar .kw-frac, .bubble .kw-frac { color: inherit; }
-.hint-chip .kw-idea, .caption-bar .kw-idea { color: var(--gold-light); }
-.hint-chip .frac, .caption-bar .frac, .bubble .frac { font-size: 0.8em; margin: 0 2px; }
+.caption-bar .kw-frac, .bubble .kw-frac { color: inherit; }
+.caption-bar .kw-idea { color: var(--gold-light); }
+.caption-bar .frac, .bubble .frac { font-size: 0.8em; margin: 0 2px; }
 /* words pop in as the voice says them */
 .w.rv { opacity: 0; animation: wordPop 0.34s var(--spring) forwards; animation-delay: var(--d, 0s); }
 @keyframes wordPop { from { opacity: 0; translate: 0 10px; scale: 0.8; } to { opacity: 1; translate: 0 0; scale: 1; } }
@@ -227,27 +210,12 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .q-swap { animation: qSwap 0.45s var(--spring); }
 @keyframes qSwap { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
 
-.hint-chip {
-  position: absolute; left: 30px; bottom: 200px; width: 400px; text-align: center;
-  padding: 0 14px 2px; font: 700 26px/1.25 var(--font-body); color: var(--cream); white-space: normal;
-  border-style: solid; border-color: transparent; border-width: 18px 20px 22px; 
-}
-.hint-chip b { color: var(--gold-light); }
-.level-toast {
-  position: absolute; left: 50%; top: 40px; transform: translateX(-50%); text-align: center;
-  padding: 4px 40px 8px; color: var(--cream);
-}
-.level-toast .k { font: 700 26px var(--font-ui); letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); }
-.level-toast .n { font: 400 64px/1.05 var(--font-title); letter-spacing: 1px; }
-
 /* ---------- Dock (controls, always in the same place) ---------- */
 .dock {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
   display: flex; align-items: flex-end; gap: 30px; padding: 0 18px 4px; pointer-events: auto;
 }
 .dock-group { display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.dock-label { font: 700 19px var(--font-ui); letter-spacing: 1.5px; text-transform: uppercase; color: #cfe3ea; display: flex; align-items: center; gap: 8px; }
-.dock-label .num { color: var(--gold-light); font-size: 22px; }
 .dock-row { display: flex; gap: 14px; }
 .dock .btn-action { width: 292px; height: 104px; font-size: 30px; padding: 0 16px 6px 10px; justify-content: center; white-space: nowrap; }
 .dock .btn-action img.icon { width: 50px; height: 58px; }
@@ -287,7 +255,6 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
   font: 800 33px/1.25 var(--font-body); color: var(--cream);
   border-style: solid; border-color: transparent; border-width: 22px 24px 28px; 
 }
-.caption-bar .q-icon img.icon { width: 50px; height: 46px; }
 
 /* ---------- Overlays (pause, completion) ---------- */
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(16, 39, 53, 0.6); pointer-events: auto; animation: enterFade 0.3s var(--soft) both; z-index: 80; }
@@ -302,7 +269,6 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .logo { position: absolute; left: 0; right: 0; top: 40px; text-align: center; white-space: nowrap; }
 .logo .t1 { font: 400 150px/0.95 var(--font-title); color: #ffb21f; letter-spacing: 2px; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; }
 .logo .t1 span { background: linear-gradient(180deg, #fff27a 0%, #ffd23a 30%, #ff9a1f 66%, #ff5e2b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 0 var(--ink)); padding: 0 1px; }
-.logo .t2 { font: 400 60px/1 var(--font-title); color: #7fe8ff; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; text-shadow: 0 7px 0 var(--ink); margin-top: 10px; letter-spacing: 1px; }
 .logo .t1 span { display: inline-block; animation: letterBob 2.8s ease-in-out infinite; }
 @keyframes letterBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 .menu-buttons { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 22px; pointer-events: auto; }
@@ -320,20 +286,6 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 /* ---------- Loading ---------- */
 .loading-ui { position: absolute; inset: 0; }
 .loading-ui .pct { position: absolute; left: 50%; top: 922px; transform: translateX(-50%); font: 700 28px var(--font-ui); color: var(--cream); letter-spacing: 2px; text-shadow: 0 3px 0 var(--ink); }
-
-/* ---------- Equation reveal ---------- */
-.equation {
-  position: absolute; left: 30px; top: 320px; width: 400px; /* in the left column, never over the tank */
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 22px 2px;
-}
-.equation .eq { display: flex; align-items: center; gap: 14px; font: 700 50px var(--font-ui); }
-.equation .eq .frac { font-size: 44px; }
-.equation .eq .op { color: var(--teal); }
-.equation .eq .res { color: var(--depth); }
-.equation .why { font: 800 25px var(--font-body); color: var(--teal); display: flex; gap: 12px; align-items: center; }
-.equation .why .frac { font-size: 21px; }
-.equation .term { padding: 4px 10px; }
-.equation .term.hl { color: var(--depth); }
 
 /* ---------- Completion ---------- */
 .complete-panel { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: 1160px; padding: 14px 40px 22px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; pointer-events: auto; }
@@ -359,6 +311,6 @@ body.portrait #rotate-hint { display: grid; }
 .reduced *, .reduced *::before, .reduced *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.12s !important; }
 
 /* painted plates: one seam-free canvas per element (src/core/plates.js) */
-.btn:not(.btn-round), .panel, .panel-deep, .hint-chip, .caption-bar, .bubble {
+.btn:not(.btn-round), .panel, .panel-deep, .caption-bar, .bubble {
   background-origin: border-box; background-clip: border-box; background-size: 100% 100%; background-repeat: no-repeat;
 }

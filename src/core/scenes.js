@@ -20,8 +20,6 @@ export class Scene {
   async enter() {}
   /** Start the scene's sequence after it is visible. */
   start() {}
-  onPause() {}
-  onResume() {}
   exit() {
     this.scope.dispose();
     this.root.remove();

@@ -1,7 +1,7 @@
 // Screen 01 — loading: the fish swims through a curved glass pipe; painted
 // bubbles fill the brass progress rail as real assets finish loading, then the title screen.
 import { Scene, scenes } from '../core/scenes.js';
-import { g, s } from '../utils/svg.js';
+import { s } from '../utils/svg.js';
 import { h } from '../utils/dom.js';
 import { url, preloadInitial } from '../core/assets.js';
 import { sprite } from '../core/sprite.js';

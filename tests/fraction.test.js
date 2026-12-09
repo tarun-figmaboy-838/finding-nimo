@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Fraction, F, lcm, fractionWords } from '../src/utils/fraction.js';
+import { Fraction, F, lcm } from '../src/utils/fraction.js';
 
 test('reduces to lowest terms and normalises sign', () => {
   assert.equal(String(F(2, 4)), '1/2');
@@ -44,11 +44,7 @@ test('from() parses strings and whole numbers', () => {
   assert.throws(() => Fraction.from('1/0'));
 });
 
-test('lcm and words', () => {
+test('lcm', () => {
   assert.equal(lcm(4, 6), 12);
   assert.equal(lcm(4, 8), 8);
-  assert.equal(fractionWords(F(3, 4)), 'three-fourths');
-  assert.equal(fractionWords({ n: 2, d: 4 }), 'two-fourths');
-  assert.equal(fractionWords(F(1, 2)), 'one-half');
-  assert.equal(fractionWords(F(1, 1)), 'one whole');
 });

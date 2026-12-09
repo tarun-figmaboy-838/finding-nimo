@@ -175,10 +175,6 @@ class Music {
     this.stop(0.06);
   }
 
-  get playing() {
-    return this.cur?.name || null;
-  }
-
   _schedule() {
     const c = this.cur;
     if (!c || !audio.ctx) return;

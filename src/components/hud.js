@@ -9,13 +9,11 @@ import { settings, save } from '../core/state.js';
 import { audio } from '../audio/engine.js';
 
 export class Hud {
-  constructor(host, { levelIndex = 0, total = 8, title = '', onPause, onReplay } = {}) {
+  constructor(host, { onPause, onReplay } = {}) {
     this.host = host;
     this.root = h('div', { class: 'hud' });
     host.appendChild(this.root);
 
-    // level name is announced by the level toast + narration; no extra HUD panel
-    void levelIndex; void total; void title;
     this.soundBtn = button({ icon: settings.muted ? 'soundOff' : 'soundOn', cls: 'btn-round', aria: 'Sound on or off', onClick: () => this.toggleSound() });
     this.replayBtn = button({ icon: 'replay', cls: 'btn-round', aria: 'Hear the instruction again', onClick: () => onReplay?.() });
     this.pauseBtn = button({ icon: 'pause', cls: 'btn-round', aria: 'Pause', onClick: () => onPause?.() });
@@ -58,10 +56,10 @@ export class Hud {
    * The one place the question and every instruction appear (a speech card from the fish).
    * parts: strings (shown with stacked fractions and coloured focus words) or elements.
    * amount: the water the fish asks for, as the big chip at the top ("2/4 tank").
-   * sub: the short instruction under it. reveal: seconds over which the words pop in, paced to
-   * the voice. tone: 'oops' tints the card after a wrong answer.
+   * reveal: seconds over which the words pop in, paced to the voice. tone: 'oops' tints the card
+   * after a wrong answer.
    */
-  setCard(parts, { amount = null, sub = null, narrating = false, reveal = 0, tone = null } = {}) {
+  setCard(parts, { amount = null, reveal = 0, tone = null } = {}) {
     if (!parts && !amount) {
       this.card.style.display = 'none';
       return;
@@ -84,11 +82,9 @@ export class Hud {
       } else if (p.nodeType) kids.push(p);
       else kids.push(h('div', { class: 'q-line' }, [fracEl(p)]));
     }
-    if (sub) kids.push(h('div', { class: 'q-sub' }, rich(sub)));
     this.cardText = h('div', { class: 'q-text' }, kids);
     this.card.replaceChildren(this.cardText);
     if (this.hintText && tone !== 'oops' && amount) this._hintRow();
-    this.card.classList.toggle('narrating', narrating);
     this.card.classList.toggle('oops', tone === 'oops');
     this.card.style.display = '';
     this.card.classList.remove('q-swap');

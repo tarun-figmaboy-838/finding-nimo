@@ -3,7 +3,6 @@
 // and mirrored into an aria-live region for screen readers.
 import { h } from '../utils/dom.js';
 import { voice } from '../audio/voice.js';
-import { icon } from './ui.js';
 import { clock } from '../core/clock.js';
 import { rich, numerals } from '../utils/rich.js';
 

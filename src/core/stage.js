@@ -4,7 +4,6 @@ import { VIEW_W, VIEW_H } from './camera.js';
 export const stageEl = document.getElementById('stage');
 export const worldSvg = document.getElementById('world');
 export const uiEl = document.getElementById('ui');
-export const fxEl = document.getElementById('fx');
 
 let scale = 1;
 

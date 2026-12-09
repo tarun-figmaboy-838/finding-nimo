@@ -63,10 +63,6 @@ class Voice {
     for (const fn of this.listeners) fn(this.lineId, this.speaker);
   }
 
-  get speaking() {
-    return !!this.current;
-  }
-
   /** Play a line. Resolves when it finishes (or is stopped). */
   async play(id) {
     this.stop();

@@ -4,9 +4,9 @@
 import { Scene, scenes } from '../core/scenes.js';
 import { Camera } from '../core/camera.js';
 import { g } from '../utils/svg.js';
-import { h, fracEl, pick } from '../utils/dom.js';
+import { pick } from '../utils/dom.js';
 import { Fraction } from '../utils/fraction.js';
-import { ALL_STAGES, LEVELS } from '../levels/levels.js';
+import { ALL_STAGES } from '../levels/levels.js';
 import { soilLayer, buildStage, buildHouse, STEP, SOIL_TOP } from '../components/world.js';
 import { installDefs, TANK, ENTRY, SUPPLY, DRAIN } from '../components/tank.js';
 import { ensureFlowCss } from '../components/pipes.js';
@@ -15,7 +15,6 @@ import { Fish } from '../characters/fish.js';
 import { buildMechanism } from './mechanisms.js';
 import { Hud, Dock } from '../components/hud.js';
 import { Dialogue } from '../components/dialogue.js';
-import { button } from '../components/ui.js';
 import { openPause, isPaused } from '../components/pause.js';
 import { sfx } from '../audio/sfx.js';
 import { music } from '../audio/music.js';
@@ -86,9 +85,6 @@ export class PlayScene extends Scene {
 
     // ---------- HUD / dock / dialogue ----------
     this.hud = new Hud(this.ui, {
-      levelIndex: k,
-      total: LEVELS.length,
-      title: S.name,
       onPause: () => this.pause(),
       onReplay: () => this.replay(),
     });
@@ -163,16 +159,16 @@ export class PlayScene extends Scene {
   }
 
   _narrate(text) {
-    if (text) this.hud.setCard([text], { narrating: true, iconName: 'speech' });
+    if (text) this.hud.setCard([text]);
     else if (this.instruction) this.hud.setCard(...this.instruction);
     else this.hud.setCard(null);
   }
 
   setInstruction(parts, opts = {}) {
-    const { reveal, ...keep } = opts; // the words pop in once; coming back to the card they just stand
+    const keep = { ...opts };
+    delete keep.reveal; // the words pop in once; coming back to the card they just stand
     this.instruction = [parts, keep];
     this.hud.setCard(parts, opts);
-    void reveal;
   }
 
   say(id, o) {
@@ -256,31 +252,12 @@ export class PlayScene extends Scene {
   }
 
   // ------------------------------------------------------------ level intro beats
-  async toast(on = true) {
-    return; // no level pop-up plates: the scene itself introduces each tank
-    // eslint-disable-next-line no-unreachable
-    if (!on) {
-      this.toastEl?.classList.add('leave-fade');
-      const el = this.toastEl;
-      setTimeout(() => el?.remove(), 400);
-      this.toastEl = null;
-      return;
-    }
-    this.toastEl = h('div', { class: 'level-toast panel panel-deep enter-pop' }, [
-      h('div', { class: 'k', text: this.isTut ? 'Tutorial' : `Level ${this.k}` }),
-      h('div', { class: 'n', text: ALL_STAGES[this.k].name }),
-    ]);
-    this.ui.appendChild(this.toastEl);
-  }
-
   async introBeats() {
     const sc = this.scope, cam = this.cam, t = this.tank;
     // 1. wide: the whole buried tank with its pipes
-    this.toast(true);
     sfx.whoosh(0.9, false);
     await cam.to({ x: 990, y: 470, z: 0.74 }, 1500);
     await sc.wait(500);
-    this.toast(false);
     // 2-3. push in to the fish and the exit it must reach
     const ex = TANK.x1 + 60;
     await cam.to({ x: (this.fish.x + ex) / 2 + 40, y: (this.fish.y + t.exit.y) / 2, z: 1.3 }, 1300);
@@ -484,7 +461,7 @@ export class PlayScene extends Scene {
     sfx.splash(0.4);
     f.setExpression('excited');
     // 8. the mathematical relationship, shown with the water
-    await this.showEquation(action, chosen);
+    await this.showEquation();
     // 9. gate unlocks (level machine first, then the gate)
     t.countChip.setAttribute('opacity', 0);
     const ex = t.exit;
@@ -505,20 +482,15 @@ export class PlayScene extends Scene {
     await this.leave();
   }
 
-  async showEquation(action, chosen) {
+  /** The board's finished equation is read out while the moved parts stay lit. */
+  async showEquation() {
     const L = this.L, t = this.tank;
-    const d = this.d;
-    const res = L.target.over(d);
-    const opF = chosen.over(d);
-    // the moved sections stay highlighted while the equation is read
     t.sectionsBetween(L.current, L.target).forEach((s) => t.section(s, 'equiv'));
-    if (L.vo.equivalence) await this.say(L.vo.equivalence, { hold: 150 });
     this.hud.eq.classList.remove('right');
     void this.hud.eq.offsetWidth;
     this.hud.eq.classList.add('right'); // pulse again as it is read out
     await this.say(L.vo.equation || 'n_t_eq', { hold: 500, caption: false });
     t.clearSections();
-    void res; void opF; void action;
   }
 
   async celebrate() {
@@ -578,9 +550,7 @@ export class PlayScene extends Scene {
   async tutorial() {
     const t = this.tank, f = this.fish, cam = this.cam, sc = this.scope, dock = this.dock;
     const L = this.L;
-    this.toast(true);
     await cam.to({ x: 990, y: 470, z: 0.8 }, 1400);
-    this.toast(false);
     // Screen 06: the exit pipe is higher than the water. The fish tries, and falls back.
     await cam.to({ x: TANK.x1 - 40, y: (t.exit.y + this.waterY) / 2, z: 1.3 }, 1100);
     f.setExpression('excited');

@@ -225,11 +225,6 @@ export const LINES = {
     "text": "Nine-ninths minus seven-ninths equals two-ninths!",
     "dur": 2.95
   },
-  "n_howto": {
-    "speaker": "narrator",
-    "text": "Help the little fish escape! Look at the water and the target line. Choose Add Water or Drain Water. Pick how much of the whole tank to move. Then press Confirm.",
-    "dur": 8.92
-  },
   "n_complete": {
     "speaker": "narrator",
     "text": "Fraction adventure complete! You added and drained equal parts of a whole tank with like fractions. Amazing work!",

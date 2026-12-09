@@ -78,10 +78,6 @@ export function nineSlice(name, x, y, w, h, b = 0.28) {
   return el;
 }
 
-export function uiImage(name, x, y, w, h, attrs = {}) {
-  return s('image', { href: url(`assets/ui/${name}.webp`), x, y, width: w, height: h, preserveAspectRatio: 'xMidYMid meet', ...attrs });
-}
-
 export class Tank {
   /**
    * @param opts.entry   fish pipe points down to the top of the painted inlet stub (null = drawn by the previous stage)

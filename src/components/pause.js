@@ -59,7 +59,3 @@ export function openPause({ onRestart, onMenu, onMap, canRestart = true } = {}) 
   }
   open = { close };
 }
-
-export function closePause() {
-  open?.close();
-}

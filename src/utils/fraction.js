@@ -42,7 +42,6 @@ export class Fraction {
   lt(o) { return this.cmp(o) < 0; }
   gt(o) { return this.cmp(o) > 0; }
   get isZero() { return this.n === 0; }
-  get isWhole() { return this.n === this.d; }
 
   /** Numerator when written over denominator `d` (must divide evenly). */
   numeratorOver(d) {
@@ -64,15 +63,3 @@ export class Fraction {
 }
 
 export const F = (n, d) => new Fraction(n, d);
-
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const ORD_ONE = { 2: 'half', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth', 9: 'ninth', 10: 'tenth', 12: 'twelfth' };
-const ORD_MANY = { 2: 'halves', 3: 'thirds', 4: 'fourths', 5: 'fifths', 6: 'sixths', 7: 'sevenths', 8: 'eighths', 9: 'ninths', 10: 'tenths', 12: 'twelfths' };
-
-/** "three-fourths", "one-half". Pass a raw {n,d} to keep an unreduced form ("two-fourths"). */
-export function fractionWords(f) {
-  const { n, d } = f;
-  if (d === 1) return n === 1 ? 'one whole' : `${WORDS[n] ?? n}`;
-  const word = n === 1 ? ORD_ONE[d] : ORD_MANY[d];
-  return `${WORDS[n] ?? n}-${word ?? `${d}ths`}`;
-}

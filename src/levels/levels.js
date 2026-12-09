@@ -15,7 +15,7 @@ export const TUTORIAL = {
   mechanism: 'pipe',
   ask: { amount: '2/4', text: 'of water, please!' },
   learning: 'One whole tank is four equal parts. Each part is one-fourth.',
-  vo: { question: null, equation: 'n_t_eq', equivalence: null },
+  vo: { question: null, equation: 'n_t_eq' },
 };
 
 // Like fractions only: in every level the water, the target and all choices
@@ -34,7 +34,7 @@ export const LEVELS = [
     ask: { amount: '4/5', text: 'of water, please!' },
     hint: 'Count the parts from 1/5 up to 4/5.',
     learning: 'Adding fifths: 1/5 + 3/5 = 4/5.',
-    vo: { question: 'n_q_1', equation: 'eq_1', equivalence: null },
+    vo: { question: 'n_q_1', equation: 'eq_1' },
   },
   {
     id: 2, key: 'overflow', name: 'The Overflow Tank', bg: 'level2',
@@ -44,7 +44,7 @@ export const LEVELS = [
     ask: { amount: '1/6', text: 'Too much water!' },
     hint: 'Count the parts from 5/6 down to 1/6.',
     learning: 'Subtracting sixths: 5/6 - 4/6 = 1/6.',
-    vo: { question: 'n_q_2', equation: 'eq_2', equivalence: null },
+    vo: { question: 'n_q_2', equation: 'eq_2' },
   },
   {
     id: 3, key: 'triple', name: 'The Triple Tank', bg: 'level3',
@@ -54,7 +54,7 @@ export const LEVELS = [
     ask: { amount: '6/7', text: 'of water, please!' },
     hint: 'Count the parts from 2/7 up to 6/7.',
     learning: 'Adding sevenths: 2/7 + 4/7 = 6/7.',
-    vo: { question: 'n_q_3', equation: 'eq_3', equivalence: null },
+    vo: { question: 'n_q_3', equation: 'eq_3' },
   },
   {
     id: 4, key: 'pressure', name: 'The Pressure Tank', bg: 'level4',
@@ -64,7 +64,7 @@ export const LEVELS = [
     ask: { amount: '2/8', text: 'Too much water!' },
     hint: 'Count the parts from 7/8 down to 2/8.',
     learning: 'Subtracting eighths: 7/8 - 5/8 = 2/8.',
-    vo: { question: 'n_q_4', equation: 'eq_4', equivalence: null },
+    vo: { question: 'n_q_4', equation: 'eq_4' },
   },
   {
     id: 5, key: 'reservoir', name: 'The Forgotten Reservoir', bg: 'level5',
@@ -74,7 +74,7 @@ export const LEVELS = [
     ask: { amount: '7/9', text: 'of water, please!' },
     hint: 'Count the parts from 2/9 up to 7/9.',
     learning: 'Adding ninths: 2/9 + 5/9 = 7/9.',
-    vo: { question: 'n_q_5', equation: 'eq_5', equivalence: null },
+    vo: { question: 'n_q_5', equation: 'eq_5' },
   },
   {
     id: 6, key: 'factory', name: 'The Valve Factory', bg: 'level6',
@@ -84,7 +84,7 @@ export const LEVELS = [
     ask: { amount: '1/3', text: 'The tank is too full!' },
     hint: 'Count the parts from 3/3 down to 1/3.',
     learning: 'Subtracting thirds from a whole: 3/3 - 2/3 = 1/3.',
-    vo: { question: 'n_q_6', equation: 'eq_6', equivalence: null },
+    vo: { question: 'n_q_6', equation: 'eq_6' },
   },
   {
     id: 7, key: 'station', name: 'The Deep Underground Station', bg: 'level7',
@@ -94,7 +94,7 @@ export const LEVELS = [
     ask: { amount: '4/6', text: 'Too little water!' },
     hint: 'Count the parts from 1/6 up to 4/6.',
     learning: 'Adding sixths: 1/6 + 3/6 = 4/6.',
-    vo: { question: 'n_q_7', equation: 'eq_7', equivalence: null },
+    vo: { question: 'n_q_7', equation: 'eq_7' },
   },
   {
     id: 8, key: 'oceangate', name: 'The Final Ocean Gate', bg: 'level8',
@@ -104,7 +104,7 @@ export const LEVELS = [
     ask: { amount: '2/9', text: 'Last gate! Too much water!' },
     hint: 'Count the parts from 9/9 down to 2/9.',
     learning: 'Subtracting ninths on your own: 9/9 - 7/9 = 2/9.',
-    vo: { question: 'n_q_8', equation: 'eq_8', equivalence: null },
+    vo: { question: 'n_q_8', equation: 'eq_8' },
   },
 ];
 

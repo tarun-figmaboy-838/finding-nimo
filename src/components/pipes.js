@@ -57,10 +57,8 @@ export function pipeRun(pts, { kind = 'glass', w = 76, capStart = true, capEnd =
   const elbow = (name, px, py, rot) =>
     g({ transform: `translate(${px} ${py}) rotate(${rot}) scale(${sE.toFixed(4)})` }, [s('image', { href: spriteSrc(name), x: -K.eC[0], y: -K.eC[1], width: ew, height: eh })]);
 
-  // corners: measured now, drawn after the straights. The painted elbow has two different ends:
-  // its 's' arm ends in a flat collar that must sit ON the joint (under a straight it vanished
-  // and the joint looked broken), its 'w' arm ends in an open mouth that the straight must cover
-  // (see the plugs below).
+  // corners: measured now, drawn after the straights so each elbow's bolted collar sits ON the
+  // joint (both ends of the painted elbow are flat collars: tools/build_assets.py)
   const trims = pts.map(() => ({}));
   const corners = [];
   for (let i = 1; i < pts.length - 1; i++) {
@@ -73,7 +71,7 @@ export function pipeRun(pts, { kind = 'glass', w = 76, capStart = true, capEnd =
     const [rot, arms] = spec;
     trims[i][a] = arm[arms[a]];
     trims[i][b] = arm[arms[b]];
-    corners.push([px, py, rot, Object.keys(arms).find((k) => arms[k] === 'w')]);
+    corners.push([px, py, rot]);
   }
 
   // straights: the painted texture stretched along the run; each end tucks a
@@ -113,21 +111,9 @@ export function pipeRun(pts, { kind = 'glass', w = 76, capStart = true, capEnd =
     }
   }
 
-  for (const [px, py, rot, wDir] of corners) {
+  for (const [px, py, rot] of corners) {
     paint.appendChild(elbow(K.elbow, px, py, rot));
     if (glass) sheen.appendChild(elbow(K.elbow + '_f', px, py, rot));
-    // plug: the straight's first stretch drawn again over the open-mouth end
-    const [vx, vy] = VEC[wDir];
-    const a0 = arm.w - ov, l = ov + w * 0.35;
-    const sx = px + vx * a0, sy = py + vy * a0, ex = sx + vx * l, ey = sy + vy * l;
-    const horiz = wDir === 'E' || wDir === 'W';
-    const r = horiz
-      ? { x: Math.min(sx, ex) - 0.5, y: sy - w / 2, width: l + 1, height: w }
-      : { x: sx - w / 2, y: Math.min(sy, ey) - 0.5, width: w, height: l + 1 };
-    const o = horiz ? 'h' : 'v';
-    const img = (name) => s('image', { href: spriteSrc(name), x: r.x.toFixed(2), y: r.y.toFixed(2), width: r.width.toFixed(2), height: r.height.toFixed(2), preserveAspectRatio: 'none' });
-    paint.appendChild(img(tex(o)));
-    if (glass) sheen.appendChild(img(tex(o) + '_f'));
   }
 
   const radius = pipeRadius(kind, w);

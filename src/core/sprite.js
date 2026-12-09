@@ -48,11 +48,6 @@ export function crop(name, sx, sy, sw, sh, dx, dy, dw, dh) {
   ]);
 }
 
-/** Painted background plate. */
-export function bgImage(name, x, y, w, h, attrs = {}) {
-  return s('image', { href: url(`assets/bg/${name}.webp`), x, y, width: w, height: h, preserveAspectRatio: 'none', ...attrs });
-}
-
 /**
  * Frame-by-frame character from a packed atlas. A nested <svg> viewport shows
  * one atlas cell; switching frames only changes its viewBox (no reloading, no
@@ -92,13 +87,4 @@ export class AtlasSprite {
     v.setAttribute('height', h);
     v.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
   }
-}
-
-/** All sprite/atlas/bg URLs, for preloading. */
-export function allArtUrls() {
-  return {
-    sprites: Object.keys(MANIFEST.sprites).map(spriteSrc),
-    atlases: Object.keys(MANIFEST.atlases).map(spriteSrc),
-    bg: Object.keys(MANIFEST.bg).map((n) => url(`assets/bg/${n}.webp`)),
-  };
 }

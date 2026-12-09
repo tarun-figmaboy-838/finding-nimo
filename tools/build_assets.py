@@ -121,6 +121,34 @@ NAMED = {
 }
 
 
+# The painted elbows end one arm (the 'w' arm, pointing left) in an open mouth seen at an angle,
+# which no draw order can seat on a straight pipe. Rebuild that end from the other arm's flat
+# bolted collar, turned a quarter (so the light still comes from the top left): both ends then
+# match and the elbow sits over the straight at every joint.
+ELBOW_C = {'metal_elbow': (145, 69), 'glass_elbow': (172, 78)}  # centreline corner (pipes.js KIT.eC)
+
+
+def flat_collar_ends():
+    for name, (cx, cy) in ELBOW_C.items():
+        path = OUT / 'sprites' / f'{name}.webp'
+        a = np.array(Image.open(path).convert('RGBA'))
+        h, w = a.shape[:2]
+        s_len, w_len = h - cy, cx
+        out = a.copy()
+        seam = int(round(cx * 0.40))  # the collar and a little pipe body beyond it
+        for x in range(seam + 1):
+            for y in range(h):
+                tx, ty = x - cx, y - cy
+                sx, sy = cx + ty, cy + (-tx + (s_len - w_len))
+                out[y, x] = a[sy, sx] if 0 <= sx < w and 0 <= sy < h else 0
+        # blend the last few columns into the original body so no seam line shows
+        f = 8
+        for i, x in enumerate(range(seam - f + 1, seam + 1)):
+            k = (i + 1) / (f + 1)
+            out[:, x] = (out[:, x].astype(np.float32) * (1 - k) + a[:, x].astype(np.float32) * k).astype(np.uint8)
+        save_webp(Image.fromarray(out), path, 92)
+
+
 def named_sprites():
     for group, names in NAMED.items():
         for i, n in enumerate(names):
@@ -229,6 +257,7 @@ def named_sprites():
         if 'glass' in n:
             save_webp(Image.fromarray(glassify(arr).astype(np.uint8)), OUT / 'sprites' / f'{n}_f.webp', 92)
             MANIFEST['sprites'][n + '_f'] = [piece.width, piece.height]
+    flat_collar_ends()
     el = np.array(Image.open(OUT / 'sprites' / 'glass_elbow.webp').convert('RGBA')).astype(np.float32)
     save_webp(Image.fromarray(glassify(el).astype(np.uint8)), OUT / 'sprites' / 'glass_elbow_f.webp', 92)
     MANIFEST['sprites']['glass_elbow_f'] = MANIFEST['sprites']['glass_elbow']

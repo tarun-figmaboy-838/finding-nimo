@@ -102,10 +102,6 @@ export const sfx = {
     tone({ f: 620, f2: 980, rel: 0.09, peak: 0.16 });
     tone({ type: 'triangle', f: 1960, rel: 0.05, peak: 0.05, t: 0.01 });
   },
-  deselect() {
-    if (!ok()) return;
-    tone({ f: 800, f2: 520, rel: 0.08, peak: 0.1 });
-  },
   press() {
     if (!ok()) return;
     tone({ f: 300, f2: 520, rel: 0.08, peak: 0.16 });
@@ -140,11 +136,6 @@ export const sfx = {
     tone({ f: 140, f2: 55, rel: 0.25, peak: 0.25 * big });
     this.bubbles(6, 0.7);
   },
-  drip(pan = 0) {
-    if (!ok()) return;
-    const f = rnd(900, 1500);
-    tone({ f, f2: f * 1.9, rel: 0.06, peak: 0.05, pan });
-  },
   swim() {
     if (!ok()) return;
     noise({ type: 'bandpass', f: 700, f2: 1500, a: 0.04, rel: 0.12, peak: 0.05, q: 1.5 });
@@ -158,10 +149,6 @@ export const sfx = {
   whistleUp(dur = 0.9) {
     if (!ok()) return;
     tone({ f: 480, f2: 1700, a: 0.03, hold: dur * 0.6, rel: dur * 0.4, peak: 0.13, vib: 18, vibRate: 7, curve: 'lin' });
-  },
-  whistleDown(dur = 0.8) {
-    if (!ok()) return;
-    tone({ f: 1500, f2: 380, a: 0.03, hold: dur * 0.6, rel: dur * 0.4, peak: 0.12, vib: 16, vibRate: 7, curve: 'lin' });
   },
   sting() {
     if (!ok()) return;
@@ -219,11 +206,6 @@ export const sfx = {
     noise({ type: 'lowpass', f: 300, f2: 900, a: 0.15, hold: 0.5, rel: 0.4, peak: 0.18, q: 3 });
     tone({ type: 'sawtooth', f: 70, f2: 95, a: 0.1, hold: 0.6, rel: 0.3, peak: 0.05, filter: { f: 400 } });
     this.clank();
-  },
-  gears(dur = 1) {
-    if (!ok()) return;
-    const n = Math.round(dur * 9);
-    for (let i = 0; i < n; i++) tone({ type: 'triangle', f: rnd(500, 700), t: i * (dur / n), rel: 0.04, peak: 0.05 });
   },
   boing() {
     if (!ok()) return;
@@ -381,9 +363,5 @@ export const sfx = {
     if (!ok()) return;
     tone({ f: 500, f2: 1300, rel: 0.06, peak: 0.22 });
     noise({ type: 'highpass', f: 2000, rel: 0.04, peak: 0.1 });
-  },
-  honk() {
-    if (!ok()) return;
-    tone({ type: 'square', f: 330, f2: 300, a: 0.01, hold: 0.1, rel: 0.1, peak: 0.06, filter: { f: 1200, q: 3 } });
   },
 };

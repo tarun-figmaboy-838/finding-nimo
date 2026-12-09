@@ -17,7 +17,6 @@ import { MANIFEST } from '../core/manifest.js';
 import { sprite } from '../core/sprite.js';
 import { Tank, TANK, ENTRY, SUPPLY, EXIT, FISH_PIPE_W } from './tank.js';
 import { pipeRun } from './pipes.js';
-import { Route } from '../utils/route.js';
 import { Fraction } from '../utils/fraction.js';
 import { ALL_STAGES } from '../levels/levels.js';
 
@@ -165,11 +164,6 @@ export function buildHouse() {
   const bowlFx = g({ 'clip-path': `url(#${clipId})` }, [vortex.el]);
   const toiletG = g({ class: 'toilet' }, [defs, toilet, bowlFx]);
   return { back, toiletG, vortex, duck, puddle, toilet };
-}
-
-/** The fish route from the toilet bowl into tank 0. */
-export function journeyRoute() {
-  return new Route(JOURNEY0, 60);
 }
 
 /** Water-filled journey pipe for decorative use (menu). */

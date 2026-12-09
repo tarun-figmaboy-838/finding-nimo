@@ -34,10 +34,6 @@ export class Scope {
     return () => this.cleanups.delete(fn);
   }
 
-  child() {
-    return new Scope(this);
-  }
-
   /** Per-frame callback on the game clock. Returns a stop function. */
   tick(fn) {
     if (this.disposed) return () => {};

@@ -66,7 +66,7 @@ export function loadBg(name) {
 const VO_GROUPS = {
   intro: ['g_lovely', 'g_ohno', 'f_uhoh', 'f_where'],
   tutorial: Object.keys(LINES).filter((k) => k.startsWith('n_t_') || ['f_more', 'f_tut_add'].includes(k)),
-  core: ['f_perfect', 'f_justenough', 'f_moving', 'f_another', 'f_overflow', 'f_tooempty', 'n_ask', 'n_hint_count', 'n_howto', 'fb_much', 'fb_little'],
+  core: ['f_perfect', 'f_justenough', 'f_moving', 'f_another', 'f_overflow', 'f_tooempty', 'n_ask', 'n_hint_count', 'fb_much', 'fb_little'],
   ending: ['f_freedom', 'f_notagain', 'f_unexpected', 'n_complete'],
 };
 // Each tank: the fish's request, its equation, "We need …", its hint and every "You made …"
