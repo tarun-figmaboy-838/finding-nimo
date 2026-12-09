@@ -188,7 +188,11 @@ export class Camera {
       const { cx, cy, z } = this._layerView(L.p);
       const tx = VIEW_W / 2 - cx * z;
       const ty = VIEW_H / 2 - cy * z;
-      L.el.setAttribute('transform', `matrix(${z.toFixed(5)} 0 0 ${z.toFixed(5)} ${tx.toFixed(2)} ${ty.toFixed(2)})`);
+      const m = `matrix(${z.toFixed(4)} 0 0 ${z.toFixed(4)} ${tx.toFixed(1)} ${ty.toFixed(1)})`;
+      if (L.m !== m) {
+        L.m = m; // unchanged view: no write, no repaint
+        L.el.setAttribute('transform', m);
+      }
     }
   }
 }

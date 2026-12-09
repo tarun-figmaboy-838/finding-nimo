@@ -29,7 +29,7 @@ export class EndingScene extends Scene {
     this.cam.addLayer(mid, 1);
     this.cam.addLayer(act, 1);
     this.cam.addLayer(fg, 1.16);
-    far.appendChild(s('image', { href: url('assets/bg/ocean.webp'), x: -200, y: -60, width: W + 400, height: H + 120, preserveAspectRatio: 'none' }));
+    far.appendChild(s('image', { href: url('assets/bg/ocean.webp'), x: -260, y: -200, width: W + 520, height: H + 400, preserveAspectRatio: 'none' }));
     // background life
     this.school = sprite('fish_school', { w: 260, x: 1500, y: 380, opacity: 0.8 });
     this.trop = sprite('tropical_fish', { w: 90, x: 2300, y: 560, flip: true });
@@ -55,7 +55,7 @@ export class EndingScene extends Scene {
       sprite('seagrass', { w: 280, ax: 0.5, ay: 1, x: 2620, y: H + 30 }).el,
       sprite('tube_coral', { w: 240, ax: 0.5, ay: 1, x: 2880, y: H + 40 }).el,
     );
-    this.root.prepend(s('defs', {}, [s('filter', { id: 'silhouette' }, [s('feColorMatrix', { type: 'matrix', values: '0.15 0 0 0 0.02  0 0.2 0 0 0.1  0 0 0.28 0 0.16  0 0 0 0.75 0' })])]));
+    this.root.prepend(s('defs', {}, [s('filter', { id: 'silhouette' }, [s('feColorMatrix', { type: 'matrix', values: '0.15 0 0 0 0.02  0 0.2 0 0 0.1  0 0 0.28 0 0.16  0 0 0 1 0' })])]));
     this.dialogue = new Dialogue(this.ui, this.scope);
     this.dialogue.register('fish', { anchor: () => this.cam.worldToScreen(this.fish.head().x, this.fish.head().y), setTalking: (on) => this.fish.setTalking(on) });
     this.cam.set({ x: this.mouth.x + 200, y: this.mouth.y - 20, z: 1.7 });

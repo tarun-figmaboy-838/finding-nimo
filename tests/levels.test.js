@@ -10,15 +10,32 @@ test('every stage passes automatic validation', () => {
 
 // The answer table (like fractions only), checked independently of the config.
 const BRIEF = [
-  [1, 'add', '1/4', '3/4', '2/4', 4],
-  [2, 'drain', '3/4', '2/4', '1/4', 4],
-  [3, 'add', '1/3', '3/3', '2/3', 3],
-  [4, 'drain', '5/6', '2/6', '3/6', 6],
-  [5, 'add', '1/6', '5/6', '4/6', 6],
-  [6, 'drain', '7/8', '3/8', '4/8', 8],
-  [7, 'add', '2/8', '7/8', '5/8', 8],
-  [8, 'drain', '6/6', '1/6', '5/6', 6],
+  [1, 'add', '1/5', '4/5', '3/5', 5],
+  [2, 'drain', '5/6', '1/6', '4/6', 6],
+  [3, 'add', '2/7', '6/7', '4/7', 7],
+  [4, 'drain', '7/8', '2/8', '5/8', 8],
+  [5, 'add', '2/9', '7/9', '5/9', 9],
+  [6, 'drain', '3/3', '1/3', '2/3', 3],
+  [7, 'add', '1/6', '4/6', '3/6', 6],
+  [8, 'drain', '9/9', '2/9', '7/9', 9],
 ];
+
+// How the question is shown: the fish's request names the target, and the choices always hold
+// the two classic slips (the target itself and the water already there) as distractors.
+test('every level asks for its target and offers the two classic slips', () => {
+  for (const cfg of ALL_STAGES) {
+    assert.equal(cfg.ask.amount, cfg.target, cfg.name);
+    if (cfg.id === 0) continue;
+    assert.ok(cfg.options.includes(cfg.target), `${cfg.name}: target among choices`);
+    assert.ok(cfg.options.includes(cfg.current), `${cfg.name}: current among choices`);
+    assert.ok(typeof cfg.hint === 'string' && cfg.hint.includes(cfg.target), `${cfg.name}: hint`);
+    const nums = cfg.options.map((o) => Number(o.split('/')[0]));
+    assert.deepEqual([...nums].sort((x, y) => x - y), nums, `${cfg.name}: choices in order`);
+    const water = Number(cfg.current.split('/')[0]) / Number(cfg.current.split('/')[1]);
+    const goal = Number(cfg.target.split('/')[0]) / Number(cfg.target.split('/')[1]);
+    assert.ok(Math.min(water, goal) >= 1 / 6, `${cfg.name}: deep enough for the fish`);
+  }
+});
 
 test('every stage uses like fractions only (one denominator for water, target and choices)', () => {
   for (const cfg of ALL_STAGES) {

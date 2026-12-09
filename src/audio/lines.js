@@ -50,21 +50,6 @@ export const LINES = {
     "text": "Another tank, another adventure!",
     "dur": 1.84
   },
-  "f_needmore": {
-    "speaker": "fish",
-    "text": "Hmm... I think we need more water!",
-    "dur": 1.82
-  },
-  "f_toohigh": {
-    "speaker": "fish",
-    "text": "That's too high. Let's drain some!",
-    "dur": 1.82
-  },
-  "f_almost": {
-    "speaker": "fish",
-    "text": "Almost! Check the water level again.",
-    "dur": 1.99
-  },
   "f_overflow": {
     "speaker": "fish",
     "text": "Whoa! That would overflow the tank!",
@@ -151,123 +136,93 @@ export const LINES = {
     "dur": 2.5
   },
   "n_q_1": {
-    "speaker": "narrator",
-    "text": "The Leaky Tank. The water is at one-fourth. We need three-fourths.",
-    "dur": 4.03
+    "speaker": "fish",
+    "text": "Four-fifths tank of water, please!",
+    "dur": 1.95
   },
   "n_q_2": {
-    "speaker": "narrator",
-    "text": "The Overflow Tank. The water is at three-fourths. We need two-fourths.",
-    "dur": 4.31
+    "speaker": "fish",
+    "text": "One-sixth tank, please! Too much water!",
+    "dur": 2.58
   },
   "n_q_3": {
-    "speaker": "narrator",
-    "text": "The Triple Tank. The water is at one-third. We need three-thirds, a full tank.",
-    "dur": 4.87
+    "speaker": "fish",
+    "text": "Six-sevenths tank of water, please!",
+    "dur": 2.07
   },
   "n_q_4": {
-    "speaker": "narrator",
-    "text": "The Pressure Tank. The water is at five-sixths. We need two-sixths.",
-    "dur": 4.4
+    "speaker": "fish",
+    "text": "Two-eighths tank, please! Too much water!",
+    "dur": 2.5
   },
   "n_q_5": {
-    "speaker": "narrator",
-    "text": "The Forgotten Reservoir. The water is at one-sixth. We need five-sixths.",
-    "dur": 4.62
+    "speaker": "fish",
+    "text": "Seven-ninths tank of water, please!",
+    "dur": 2.0
   },
   "n_q_6": {
-    "speaker": "narrator",
-    "text": "The Valve Factory. The water is at seven-eighths. We need three-eighths.",
-    "dur": 4.19
+    "speaker": "fish",
+    "text": "One-third tank, please! The tank is too full!",
+    "dur": 2.77
   },
   "n_q_7": {
-    "speaker": "narrator",
-    "text": "The Deep Underground Station. The water is at two-eighths. We need seven-eighths.",
-    "dur": 4.53
+    "speaker": "fish",
+    "text": "Four-sixths tank, please! Too little water!",
+    "dur": 2.64
   },
   "n_q_8": {
-    "speaker": "narrator",
-    "text": "The Final Ocean Gate. The tank is full: six-sixths. We need one-sixth.",
-    "dur": 4.98
+    "speaker": "fish",
+    "text": "Two-ninths tank, please! Last gate! Too much water!",
+    "dur": 3.42
   },
   "n_ask": {
     "speaker": "narrator",
     "text": "Should we add or drain? And how much of the tank?",
     "dur": 2.67
   },
-  "n_hint_gap": {
-    "speaker": "narrator",
-    "text": "Look at the gap between the water and the target line. Count the equal parts.",
-    "dur": 4.21
-  },
   "n_hint_count": {
     "speaker": "narrator",
-    "text": "Count the parts in the gap. Which fraction matches them?",
-    "dur": 3.11
-  },
-  "e_1_2_4": {
-    "speaker": "narrator",
-    "text": "One-half is the same as two-fourths.",
-    "dur": 1.96
-  },
-  "e_1_2_6": {
-    "speaker": "narrator",
-    "text": "One-half is the same as three-sixths.",
-    "dur": 2.14
-  },
-  "e_2_3_6": {
-    "speaker": "narrator",
-    "text": "Two-thirds is the same as four-sixths.",
-    "dur": 2.14
-  },
-  "e_1_2_8": {
-    "speaker": "narrator",
-    "text": "One-half is the same as four-eighths.",
-    "dur": 1.98
-  },
-  "e_3_3": {
-    "speaker": "narrator",
-    "text": "Three-thirds is one whole tank.",
-    "dur": 1.72
+    "text": "Count the parts in the gap. Which amount matches them?",
+    "dur": 2.95
   },
   "eq_1": {
     "speaker": "narrator",
-    "text": "One-fourth plus two-fourths equals three-fourths!",
+    "text": "One-fifth plus three-fifths equals four-fifths!",
     "dur": 2.66
   },
   "eq_2": {
     "speaker": "narrator",
-    "text": "Three-fourths minus one-fourth equals two-fourths!",
+    "text": "Five-sixths minus four-sixths equals one-sixth!",
     "dur": 2.76
   },
   "eq_3": {
     "speaker": "narrator",
-    "text": "One-third plus two-thirds equals three-thirds. One whole!",
+    "text": "Two-sevenths plus four-sevenths equals six-sevenths!",
     "dur": 3.21
   },
   "eq_4": {
     "speaker": "narrator",
-    "text": "Five-sixths minus three-sixths equals two-sixths!",
+    "text": "Seven-eighths minus five-eighths equals two-eighths!",
     "dur": 3.11
   },
   "eq_5": {
     "speaker": "narrator",
-    "text": "One-sixth plus four-sixths equals five-sixths!",
+    "text": "Two-ninths plus five-ninths equals seven-ninths!",
     "dur": 3.02
   },
   "eq_6": {
     "speaker": "narrator",
-    "text": "Seven-eighths minus four-eighths equals three-eighths!",
+    "text": "Three-thirds minus two-thirds equals one-third!",
     "dur": 2.8
   },
   "eq_7": {
     "speaker": "narrator",
-    "text": "Two-eighths plus five-eighths equals seven-eighths!",
+    "text": "One-sixth plus three-sixths equals four-sixths!",
     "dur": 2.66
   },
   "eq_8": {
     "speaker": "narrator",
-    "text": "Six-sixths minus five-sixths equals one-sixth!",
+    "text": "Nine-ninths minus seven-ninths equals two-ninths!",
     "dur": 2.95
   },
   "n_howto": {
@@ -279,5 +234,180 @@ export const LINES = {
     "speaker": "narrator",
     "text": "Fraction adventure complete! You added and drained equal parts of a whole tank with like fractions. Amazing work!",
     "dur": 6.43
+  },
+  "w_1": {
+    "speaker": "narrator",
+    "text": "We need four-fifths.",
+    "dur": 1.21
+  },
+  "h_1": {
+    "speaker": "narrator",
+    "text": "Count the parts from one-fifth up to four-fifths.",
+    "dur": 2.59
+  },
+  "w_2": {
+    "speaker": "narrator",
+    "text": "We need one-sixth.",
+    "dur": 1.09
+  },
+  "h_2": {
+    "speaker": "narrator",
+    "text": "Count the parts from five-sixths down to one-sixth.",
+    "dur": 2.79
+  },
+  "w_3": {
+    "speaker": "narrator",
+    "text": "We need six-sevenths.",
+    "dur": 1.33
+  },
+  "h_3": {
+    "speaker": "narrator",
+    "text": "Count the parts from two-sevenths up to six-sevenths.",
+    "dur": 2.76
+  },
+  "w_4": {
+    "speaker": "narrator",
+    "text": "We need two-eighths.",
+    "dur": 1.04
+  },
+  "h_4": {
+    "speaker": "narrator",
+    "text": "Count the parts from seven-eighths down to two-eighths.",
+    "dur": 2.73
+  },
+  "w_5": {
+    "speaker": "narrator",
+    "text": "We need seven-ninths.",
+    "dur": 1.37
+  },
+  "h_5": {
+    "speaker": "narrator",
+    "text": "Count the parts from two-ninths up to seven-ninths.",
+    "dur": 2.73
+  },
+  "w_6": {
+    "speaker": "narrator",
+    "text": "We need one-third.",
+    "dur": 0.93
+  },
+  "h_6": {
+    "speaker": "narrator",
+    "text": "Count the parts from three-thirds down to one-third.",
+    "dur": 2.45
+  },
+  "w_7": {
+    "speaker": "narrator",
+    "text": "We need four-sixths.",
+    "dur": 1.35
+  },
+  "h_7": {
+    "speaker": "narrator",
+    "text": "Count the parts from one-sixth up to four-sixths.",
+    "dur": 2.75
+  },
+  "w_8": {
+    "speaker": "narrator",
+    "text": "We need two-ninths.",
+    "dur": 1.16
+  },
+  "h_8": {
+    "speaker": "narrator",
+    "text": "Count the parts from nine-ninths down to two-ninths.",
+    "dur": 2.79
+  },
+  "m_2_3": {
+    "speaker": "narrator",
+    "text": "You made two-thirds.",
+    "dur": 1.11
+  },
+  "m_2_5": {
+    "speaker": "narrator",
+    "text": "You made two-fifths.",
+    "dur": 1.2
+  },
+  "m_5_5": {
+    "speaker": "narrator",
+    "text": "You made five-fifths.",
+    "dur": 1.27
+  },
+  "m_2_6": {
+    "speaker": "narrator",
+    "text": "You made two-sixths.",
+    "dur": 1.29
+  },
+  "m_4_6": {
+    "speaker": "narrator",
+    "text": "You made four-sixths.",
+    "dur": 1.39
+  },
+  "m_5_6": {
+    "speaker": "narrator",
+    "text": "You made five-sixths.",
+    "dur": 1.4
+  },
+  "m_6_6": {
+    "speaker": "narrator",
+    "text": "You made six-sixths.",
+    "dur": 1.44
+  },
+  "m_4_7": {
+    "speaker": "narrator",
+    "text": "You made four-sevenths.",
+    "dur": 1.35
+  },
+  "m_4_8": {
+    "speaker": "narrator",
+    "text": "You made four-eighths.",
+    "dur": 1.2
+  },
+  "m_5_8": {
+    "speaker": "narrator",
+    "text": "You made five-eighths.",
+    "dur": 1.21
+  },
+  "m_4_9": {
+    "speaker": "narrator",
+    "text": "You made four-ninths.",
+    "dur": 1.29
+  },
+  "m_7_9": {
+    "speaker": "narrator",
+    "text": "You made seven-ninths.",
+    "dur": 1.41
+  },
+  "m_9_9": {
+    "speaker": "narrator",
+    "text": "You made nine-ninths.",
+    "dur": 1.32
+  },
+  "fb_much": {
+    "speaker": "narrator",
+    "text": "That is too much. Try again.",
+    "dur": 1.93
+  },
+  "fb_little": {
+    "speaker": "narrator",
+    "text": "That is too little. Try again.",
+    "dur": 1.82
+  },
+  "m_1_9": {
+    "speaker": "narrator",
+    "text": "You made one-ninth.",
+    "dur": 1.07
+  },
+  "m_3_6": {
+    "speaker": "narrator",
+    "text": "You made three-sixths.",
+    "dur": 1.39
+  },
+  "m_7_7": {
+    "speaker": "narrator",
+    "text": "You made seven-sevenths.",
+    "dur": 1.47
+  },
+  "m_8_9": {
+    "speaker": "narrator",
+    "text": "You made eight-ninths.",
+    "dur": 1.26
   }
 };

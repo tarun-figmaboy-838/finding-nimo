@@ -63,7 +63,6 @@ export class LoadingScene extends Scene {
         }
       });
       // straight on to the title screen (the one and only start screen)
-      await this.scope.wait(250);
       scenes.go('menu');
     });
   }

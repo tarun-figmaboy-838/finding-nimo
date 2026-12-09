@@ -55,7 +55,8 @@ html, body {
   transform-origin: 50% 50%; overflow: hidden; background: #5a3a24;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
-#world { position: absolute; inset: 0; display: block; }
+#world { position: absolute; inset: 0; display: block; } /* no will-change here: measured, it doubled GPU cost (the SVG scene re-rasterised as one huge layer) */
+#ui { will-change: transform; }
 #ui, #fx { position: absolute; inset: 0; pointer-events: none; }
 #ui > *, #fx > * { pointer-events: none; }
 #fx { z-index: 60; }
@@ -99,7 +100,8 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .btn-round img.icon { width: 44px; height: 44px; }
 .btn:hover:not(:disabled):not(.is-selected) { transform: translateY(-3px); filter: brightness(1.04); }
 .btn:active:not(:disabled), .btn.is-pressing { transform: translateY(4px) scale(0.98); filter: brightness(0.94); }
-.btn:focus-visible { outline: 5px dashed var(--cream); outline-offset: 6px; }
+.btn:focus-visible { outline: 4px solid #ffe27a; outline-offset: 4px; border-radius: 24px; }
+.btn-round:focus-visible { border-radius: 50%; }
 .btn:disabled { cursor: default; filter: saturate(0.45); opacity: 0.55; }
 .btn-gold:disabled { filter: none; opacity: 1; color: #66737c; }
 .btn-gold:disabled img.icon { filter: grayscale(1); opacity: 0.55; }
@@ -163,8 +165,10 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .steps .st.now { width: 44px; height: 44px; background: var(--p-round) center / contain no-repeat; padding: 6px 6px 9px; animation: breathe 2.2s ease-in-out infinite; }
 .hud-buttons { display: flex; gap: 14px; pointer-events: auto; }
 
+/* left column: the question card, then the live equation board under it */
+.q-col { position: absolute; left: 30px; top: 124px; width: 510px; display: flex; flex-direction: column; gap: 14px; pointer-events: none; }
 .question {
-  position: absolute; left: 30px; top: 124px; width: 400px;
+  position: relative;
   min-height: 0; padding: 6px 22px; justify-content: center; text-align: center;
   display: flex; align-items: center; gap: 18px;
   font-family: var(--font-ui); font-weight: 600; font-size: 33px; line-height: 1.15;
@@ -173,16 +177,53 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .question .q-icon img.icon { width: 56px; height: 52px; }
 .question.narrating .q-icon { animation: talkPulse 0.6s ease-in-out infinite alternate; }
 @keyframes talkPulse { to { transform: scale(1.1); } }
-.question .q-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; }
-.question .q-text .frac { font-size: 29px; padding: 0 4px; }
-/* the question as a little scoreboard: label left, big fraction right, one row each */
-.question .q-text .q-chip { width: 100%; justify-content: space-between; font-size: 36px; padding: 2px 4px; }
-.question .q-text .q-chip .frac { font-size: 38px; }
-.question .q-text .q-chip + .q-chip { border-top: 3px dashed rgba(25, 49, 63, 0.18); padding-top: 8px; }
-.question .q-sub { display: block; width: 100%; font: 700 23px var(--font-body); color: var(--teal); }
-.q-chip { display: inline-flex; align-items: center; gap: 10px; padding: 2px 6px; }
-.q-chip.water { color: var(--depth); }
-.q-chip.target { color: #a9752a; }
+.question .q-text { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+/* the question is the fish's request, shown like an order: the amount it needs as a big chip
+   (same gold as the target line on the glass), its line below, then a short instruction */
+.question .q-amount { display: flex; align-items: center; justify-content: center; gap: 10px; color: #8a5a10; font: 700 34px/1 var(--font-ui); padding: 2px 18px 2px; }
+.question .q-amount .w { color: inherit; }
+.question .q-amount .frac { font-size: 50px; }
+.question .q-amount .q-unit { font-size: 30px; }
+.question .q-line { font: 600 29px/1.3 var(--font-ui); color: var(--ink); }
+.question .q-line .frac { font-size: 0.9em; margin: 0 2px; }
+.question .q-sub { width: 100%; margin-top: 6px; padding-top: 8px; border-top: 3px dashed rgba(25, 49, 63, 0.16); font: 700 23px/1.25 var(--font-body); color: var(--teal); }
+.question .q-hint { font: 700 27px/1.3 var(--font-ui); color: var(--teal); }
+.question .q-hint .frac { font-size: 0.9em; margin: 0 2px; }
+.question.oops { filter: drop-shadow(0 0 12px rgba(242, 116, 101, 0.9)); } /* a wrong answer: soft coral glow */
+/* words are kept whole (never broken at a hyphen) and the focus words stand out */
+.w { display: inline-block; white-space: nowrap; }
+.kw { font-weight: 800; }
+.kw-frac { color: #5a24a8; }
+.kw-add { color: #1b5fb4; }
+.kw-drain { color: #b4520b; }
+.kw-action { color: #2d7a22; }
+.kw-idea { color: #a1243f; }
+.hint-chip .kw-frac, .caption-bar .kw-frac, .bubble .kw-frac { color: inherit; }
+.hint-chip .kw-idea, .caption-bar .kw-idea { color: var(--gold-light); }
+.hint-chip .frac, .caption-bar .frac, .bubble .frac { font-size: 0.8em; margin: 0 2px; }
+/* words pop in as the voice says them */
+.w.rv { opacity: 0; animation: wordPop 0.34s var(--spring) forwards; animation-delay: var(--d, 0s); }
+@keyframes wordPop { from { opacity: 0; translate: 0 10px; scale: 0.8; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .w.rv { animation: none; opacity: 1; } }
+.reduced .w.rv { animation: none; opacity: 1; }
+/* the equation board: big stacked fractions, top number bold (it changes), bottom number muted
+   (it stays the same), + and − in their buttons' colours; glows green when right, coral when not */
+.eq-board { position: absolute; left: 50%; top: 10px; translate: -50% 0; padding: 0 18px 2px; color: var(--cream); pointer-events: none; }
+.eq-board .eq-row { display: flex; align-items: center; gap: 16px; font: 700 46px/1 var(--font-ui); white-space: nowrap; }
+.eq-board .frac { font-size: 46px; }
+.eq-board .frac-d { opacity: 0.72; }
+.eq-board .eq-sign { font-size: 64px; color: #cfe2ea; }
+.eq-board .eq-sign.is-plus { color: #7cc8ff; }
+.eq-board .eq-sign.is-minus { color: #ffb36b; }
+.eq-board .eq-sign.is-open { opacity: 0.5; }
+.eq-board .eq-slot { display: inline-grid; place-items: center; width: 46px; height: 80px; border: 3px dashed rgba(255, 243, 214, 0.45); border-radius: 12px; font-size: 38px; opacity: 0.8; }
+.eq-board .eq-result { color: #ffe08a; }
+.eq-board.right .eq-result { color: #9ff0b0; }
+.eq-board.right { filter: drop-shadow(0 0 14px rgba(120, 230, 170, 0.9)); animation: eqPulse 0.7s var(--spring); }
+.eq-board.wrong { filter: drop-shadow(0 0 14px rgba(255, 120, 130, 0.9)); }
+.eq-board .is-new { animation: termIn 0.32s var(--spring) both; }
+@keyframes termIn { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+@keyframes eqPulse { 40% { scale: 1.1; } }
 .q-swap { animation: qSwap 0.45s var(--spring); }
 @keyframes qSwap { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
 
@@ -193,7 +234,7 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 }
 .hint-chip b { color: var(--gold-light); }
 .level-toast {
-  position: absolute; left: 50%; top: 300px; transform: translateX(-50%); text-align: center;
+  position: absolute; left: 50%; top: 40px; transform: translateX(-50%); text-align: center;
   padding: 4px 40px 8px; color: var(--cream);
 }
 .level-toast .k { font: 700 26px var(--font-ui); letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); }
@@ -278,7 +319,7 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 
 /* ---------- Loading ---------- */
 .loading-ui { position: absolute; inset: 0; }
-.loading-ui .pct { position: absolute; left: 50%; top: 815px; transform: translateX(-50%); font: 700 28px var(--font-ui); color: var(--cream); letter-spacing: 2px; text-shadow: 0 3px 0 var(--ink); }
+.loading-ui .pct { position: absolute; left: 50%; top: 922px; transform: translateX(-50%); font: 700 28px var(--font-ui); color: var(--cream); letter-spacing: 2px; text-shadow: 0 3px 0 var(--ink); }
 
 /* ---------- Equation reveal ---------- */
 .equation {
@@ -304,7 +345,7 @@ img.icon { display: block; width: 46px; height: 46px; object-fit: contain; flex:
 .learned { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; text-align: left; font: 700 25px var(--font-body); width: 100%; }
 .learned div { display: flex; gap: 12px; align-items: center; padding: 6px 8px; }
 .learned img.icon { width: 34px; height: 30px; }
-.endnote { font: 700 22px var(--font-body); color: #5f7480; max-width: 920px; }
+.endnote { font: 700 22px var(--font-body); color: #2f4b5a; max-width: 920px; }
 
 /* ---------- Rotate hint ---------- */
 #rotate-hint { display: none; position: fixed; inset: 0; background: rgba(16, 39, 53, 0.94); z-index: 999; place-items: center; }

@@ -58,18 +58,6 @@
             "fish",
             "Another tank, another adventure!"
         ],
-        "f_needmore": [
-            "fish",
-            "Hmm... I think we need more water!"
-        ],
-        "f_toohigh": [
-            "fish",
-            "That's too high. Let's drain some!"
-        ],
-        "f_almost": [
-            "fish",
-            "Almost! Check the water level again."
-        ],
         "f_overflow": [
             "fish",
             "Whoa! That would overflow the tank!"
@@ -139,100 +127,76 @@
             "One-fourth plus one-fourth makes two-fourths!"
         ],
         "n_q_1": [
-            "narrator",
-            "The Leaky Tank. The water is at one-fourth. We need three-fourths."
+            "fish",
+            "Four-fifths tank of water, please!"
         ],
         "n_q_2": [
-            "narrator",
-            "The Overflow Tank. The water is at three-fourths. We need two-fourths."
+            "fish",
+            "One-sixth tank, please! Too much water!"
         ],
         "n_q_3": [
-            "narrator",
-            "The Triple Tank. The water is at one-third. We need three-thirds, a full tank."
+            "fish",
+            "Six-sevenths tank of water, please!"
         ],
         "n_q_4": [
-            "narrator",
-            "The Pressure Tank. The water is at five-sixths. We need two-sixths."
+            "fish",
+            "Two-eighths tank, please! Too much water!"
         ],
         "n_q_5": [
-            "narrator",
-            "The Forgotten Reservoir. The water is at one-sixth. We need five-sixths."
+            "fish",
+            "Seven-ninths tank of water, please!"
         ],
         "n_q_6": [
-            "narrator",
-            "The Valve Factory. The water is at seven-eighths. We need three-eighths."
+            "fish",
+            "One-third tank, please! The tank is too full!"
         ],
         "n_q_7": [
-            "narrator",
-            "The Deep Underground Station. The water is at two-eighths. We need seven-eighths."
+            "fish",
+            "Four-sixths tank, please! Too little water!"
         ],
         "n_q_8": [
-            "narrator",
-            "The Final Ocean Gate. The tank is full: six-sixths. We need one-sixth."
+            "fish",
+            "Two-ninths tank, please! Last gate! Too much water!"
         ],
         "n_ask": [
             "narrator",
             "Should we add or drain? And how much of the tank?"
         ],
-        "n_hint_gap": [
-            "narrator",
-            "Look at the gap between the water and the target line. Count the equal parts."
-        ],
         "n_hint_count": [
             "narrator",
-            "Count the parts in the gap. Which fraction matches them?"
-        ],
-        "e_1_2_4": [
-            "narrator",
-            "One-half is the same as two-fourths."
-        ],
-        "e_1_2_6": [
-            "narrator",
-            "One-half is the same as three-sixths."
-        ],
-        "e_2_3_6": [
-            "narrator",
-            "Two-thirds is the same as four-sixths."
-        ],
-        "e_1_2_8": [
-            "narrator",
-            "One-half is the same as four-eighths."
-        ],
-        "e_3_3": [
-            "narrator",
-            "Three-thirds is one whole tank."
+            "Count the parts in the gap. Which amount matches them?"
         ],
         "eq_1": [
             "narrator",
-            "One-fourth plus two-fourths equals three-fourths!"
+            "One-fifth plus three-fifths equals four-fifths!"
         ],
         "eq_2": [
             "narrator",
-            "Three-fourths minus one-fourth equals two-fourths!"
+            "Five-sixths minus four-sixths equals one-sixth!"
         ],
         "eq_3": [
             "narrator",
-            "One-third plus two-thirds equals three-thirds. One whole!"
+            "Two-sevenths plus four-sevenths equals six-sevenths!"
         ],
         "eq_4": [
             "narrator",
-            "Five-sixths minus three-sixths equals two-sixths!"
+            "Seven-eighths minus five-eighths equals two-eighths!"
         ],
         "eq_5": [
             "narrator",
-            "One-sixth plus four-sixths equals five-sixths!"
+            "Two-ninths plus five-ninths equals seven-ninths!"
         ],
         "eq_6": [
             "narrator",
-            "Seven-eighths minus four-eighths equals three-eighths!"
+            "Three-thirds minus two-thirds equals one-third!"
         ],
         "eq_7": [
             "narrator",
-            "Two-eighths plus five-eighths equals seven-eighths!"
+            "One-sixth plus three-sixths equals four-sixths!"
         ],
         "eq_8": [
             "narrator",
-            "Six-sixths minus five-sixths equals one-sixth!"
+            "Nine-ninths minus seven-ninths equals two-ninths!"
         ],
         "n_howto": [
             "narrator",
@@ -241,6 +205,146 @@
         "n_complete": [
             "narrator",
             "Fraction adventure complete! You added and drained equal parts of a whole tank with like fractions. Amazing work!"
+        ],
+        "w_1": [
+            "narrator",
+            "We need four-fifths."
+        ],
+        "h_1": [
+            "narrator",
+            "Count the parts from one-fifth up to four-fifths."
+        ],
+        "w_2": [
+            "narrator",
+            "We need one-sixth."
+        ],
+        "h_2": [
+            "narrator",
+            "Count the parts from five-sixths down to one-sixth."
+        ],
+        "w_3": [
+            "narrator",
+            "We need six-sevenths."
+        ],
+        "h_3": [
+            "narrator",
+            "Count the parts from two-sevenths up to six-sevenths."
+        ],
+        "w_4": [
+            "narrator",
+            "We need two-eighths."
+        ],
+        "h_4": [
+            "narrator",
+            "Count the parts from seven-eighths down to two-eighths."
+        ],
+        "w_5": [
+            "narrator",
+            "We need seven-ninths."
+        ],
+        "h_5": [
+            "narrator",
+            "Count the parts from two-ninths up to seven-ninths."
+        ],
+        "w_6": [
+            "narrator",
+            "We need one-third."
+        ],
+        "h_6": [
+            "narrator",
+            "Count the parts from three-thirds down to one-third."
+        ],
+        "w_7": [
+            "narrator",
+            "We need four-sixths."
+        ],
+        "h_7": [
+            "narrator",
+            "Count the parts from one-sixth up to four-sixths."
+        ],
+        "w_8": [
+            "narrator",
+            "We need two-ninths."
+        ],
+        "h_8": [
+            "narrator",
+            "Count the parts from nine-ninths down to two-ninths."
+        ],
+        "m_2_3": [
+            "narrator",
+            "You made two-thirds."
+        ],
+        "m_2_5": [
+            "narrator",
+            "You made two-fifths."
+        ],
+        "m_5_5": [
+            "narrator",
+            "You made five-fifths."
+        ],
+        "m_2_6": [
+            "narrator",
+            "You made two-sixths."
+        ],
+        "m_4_6": [
+            "narrator",
+            "You made four-sixths."
+        ],
+        "m_5_6": [
+            "narrator",
+            "You made five-sixths."
+        ],
+        "m_6_6": [
+            "narrator",
+            "You made six-sixths."
+        ],
+        "m_4_7": [
+            "narrator",
+            "You made four-sevenths."
+        ],
+        "m_4_8": [
+            "narrator",
+            "You made four-eighths."
+        ],
+        "m_5_8": [
+            "narrator",
+            "You made five-eighths."
+        ],
+        "m_4_9": [
+            "narrator",
+            "You made four-ninths."
+        ],
+        "m_7_9": [
+            "narrator",
+            "You made seven-ninths."
+        ],
+        "m_9_9": [
+            "narrator",
+            "You made nine-ninths."
+        ],
+        "fb_much": [
+            "narrator",
+            "That is too much. Try again."
+        ],
+        "fb_little": [
+            "narrator",
+            "That is too little. Try again."
+        ],
+        "m_1_9": [
+            "narrator",
+            "You made one-ninth."
+        ],
+        "m_3_6": [
+            "narrator",
+            "You made three-sixths."
+        ],
+        "m_7_7": [
+            "narrator",
+            "You made seven-sevenths."
+        ],
+        "m_8_9": [
+            "narrator",
+            "You made eight-ninths."
         ]
     }
 }

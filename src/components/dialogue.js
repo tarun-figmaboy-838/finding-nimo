@@ -5,6 +5,7 @@ import { h } from '../utils/dom.js';
 import { voice } from '../audio/voice.js';
 import { icon } from './ui.js';
 import { clock } from '../core/clock.js';
+import { rich, numerals } from '../utils/rich.js';
 
 const captionsLive = () => document.getElementById('captions');
 const WHO = { fish: 'Fish', girl: 'Girl', narrator: 'Narrator' };
@@ -31,15 +32,21 @@ export class Dialogue {
     Object.assign(this.safe, a);
   }
 
-  /** Speak a line: caption + VO + talking animation. Resolves when done. */
-  async say(id, { hold = 350, speaker } = {}) {
+  /**
+   * Speak a line: caption + VO + talking animation. Resolves when done.
+   * caption: false when the line's words are already on screen (the question card shows the
+   * fish's request itself), so only the voice and the talking animation play.
+   */
+  async say(id, { hold = 350, speaker, caption = true } = {}) {
     const who = speaker || voice.speakerOf(id);
-    const text = voice.text(id);
+    const text = numerals(voice.text(id)); // the screen shows 1/4, the voice says "one-fourth"
     const live = captionsLive();
-    if (live) live.textContent = `${WHO[who] || ''}: ${text}`;
+    if (live) live.textContent = `${WHO[who] || ''}: ${voice.text(id)}`;
     const sp = this.speakers.get(who);
     let cleanup;
-    if (who === 'narrator' && this.narratorTarget) {
+    if (!caption) {
+      cleanup = () => {};
+    } else if (who === 'narrator' && this.narratorTarget) {
       this.narratorTarget(text);
       cleanup = () => this.narratorTarget(null);
     } else if (who === 'narrator' || !sp) {
@@ -59,7 +66,7 @@ export class Dialogue {
   }
 
   _caption(text) {
-    const bar = h('div', { class: 'caption-bar enter-rise' }, [h('span', { text })]);
+    const bar = h('div', { class: 'caption-bar enter-rise' }, [h('span', {}, rich(text))]);
     this.host.appendChild(bar);
     return () => {
       bar.classList.add('leave-fade');
@@ -69,8 +76,10 @@ export class Dialogue {
 
   _bubble(who, text, sp) {
     this.bubble?.remove();
-    const words = text.split(' ').map((w) => h('span', { class: 'word', text: w + ' ' }));
-    const b = h('div', { class: `bubble ${who}` }, [h('span', { class: 'who', text: WHO[who] }), ...words]);
+    const nodes = rich(text);
+    const words = nodes.filter((n) => n.nodeType === 1);
+    words.forEach((w) => w.classList.add('word'));
+    const b = h('div', { class: `bubble ${who}` }, [h('span', { class: 'who', text: WHO[who] }), ...nodes]);
     this.host.appendChild(b);
     this.bubble = b;
 

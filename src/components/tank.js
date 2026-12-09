@@ -179,7 +179,7 @@ export class Tank {
     for (let i = 0; i < this.d; i++) {
       const y0 = TANK.yBot - ((i + 1) / this.d) * h;
       const r = s('rect', { x: x0 + 4, y: y0 + 3, width: w - 8, height: h / this.d - 6, rx: 8, fill: 'transparent', stroke: 'transparent', 'stroke-width': 4 });
-      const num = s('text', { x: TANK.cx + 64, y: y0 + h / this.d / 2 + 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 700, fill: INK, opacity: 0, class: 'ff-num' });
+      const num = s('text', { x: TANK.cx - 80, y: y0 + h / this.d / 2 + 12, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 700, fill: INK, stroke: '#FFFDF4', 'stroke-width': 7, 'paint-order': 'stroke', 'stroke-linejoin': 'round', opacity: 0, class: 'ff-num' });
       secG.append(r, num);
       this.sections.push({ r, num, y0, y1: y0 + h / this.d });
     }
@@ -232,7 +232,7 @@ export class Tank {
       if (k === 0) {
         chip.appendChild(s('text', { y: -8, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: INK, stroke: '#FFFDF4', 'stroke-width': 6, 'paint-order': 'stroke', text: '0', class: 'ff-num' }));
       } else {
-        const fr = svgFraction(k, this.d, { size: 21 });
+        const fr = svgFraction(k, this.d, { size: this.d >= 7 ? 17 : 21 }); // 7+ parts: smaller, so labels never touch
         fr.querySelectorAll('text').forEach((t) => {
           t.setAttribute('stroke', '#FFFDF4');
           t.setAttribute('stroke-width', '6');
@@ -259,7 +259,7 @@ export class Tank {
     const collars = [vl + 3, vl + bw - 3].map((x) => sprite('exit_flange', { h: EXIT.flangeH, x, y: ey }));
     const [lw, lh] = MANIFEST.sprites.valve_lever;
     const px = vl + VM.pivot[0] * vk, py = ey + (VM.pivot[1] - VM.neck[0]) * vk;
-    this.valveLever = sprite('valve_lever', { w: FISH_PIPE_W * 1.0, ax: VM.lever[0] / lw, ay: VM.lever[1] / lh, x: px, y: py, rot: -90 });
+    this.valveLever = sprite('valve_lever', { w: FISH_PIPE_W * 0.84, ax: VM.lever[0] / lw, ay: VM.lever[1] / lh, x: px, y: py, rot: -90 });
     this.gateG.append(this.exitFlange.el, this.valveBody.el, ...collars.map((c) => c.el), this.valveLever.el);
     // the glass pipe ends under each collar: the valve REPLACES that stretch of pipe
     const gapId = `exitgap-${uid}`;
@@ -297,7 +297,13 @@ export class Tank {
     return levelY(this.value);
   }
 
-  update(dt) {
+  update(frameDt) {
+    // calm water only needs ~30 fps (half the repaints); pours and drains run every frame
+    this._acc = (this._acc || 0) + frameDt;
+    const busy = this.filling || this.swirlOn || this.flow > 0.01 || this.drops.length;
+    if (!busy && this._acc < 32) return;
+    const dt = this._acc;
+    this._acc = 0;
     const s_ = dt / 1000;
     this.waveT += s_;
     const base = settings.reducedMotion ? 0.6 : 2.2;
@@ -318,7 +324,7 @@ export class Tank {
     this.surfacePath.setAttribute('d', d);
     this.waterPath.setAttribute('d', `${d} L${TANK.x1 + 6} ${TANK.yBot + 4} L${TANK.x0 - 4} ${TANK.yBot + 4} Z`);
 
-    if (!settings.reducedMotion && Math.random() < s_ * (this.filling ? 22 : 1.2) && this.bubbles.length < 30) this._bubble();
+    if (!settings.reducedMotion && Math.random() < s_ * (this.filling ? 12 : 1.2) && this.bubbles.length < 16) this._bubble();
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i];
       b.y -= b.v * s_;

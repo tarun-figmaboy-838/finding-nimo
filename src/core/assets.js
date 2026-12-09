@@ -1,4 +1,5 @@
 // Asset manifest, preloading with real progress, and lazy loading of upcoming environments.
+import { LEVELS } from '../levels/levels.js';
 import { voice } from '../audio/voice.js';
 import { LINES } from '../audio/lines.js';
 
@@ -65,29 +66,33 @@ export function loadBg(name) {
 const VO_GROUPS = {
   intro: ['g_lovely', 'g_ohno', 'f_uhoh', 'f_where'],
   tutorial: Object.keys(LINES).filter((k) => k.startsWith('n_t_') || ['f_more', 'f_tut_add'].includes(k)),
-  core: ['f_perfect', 'f_justenough', 'f_moving', 'f_another', 'f_needmore', 'f_toohigh', 'f_almost', 'f_overflow', 'f_tooempty', 'n_ask', 'n_hint_gap', 'n_hint_count', 'n_howto'],
+  core: ['f_perfect', 'f_justenough', 'f_moving', 'f_another', 'f_overflow', 'f_tooempty', 'n_ask', 'n_hint_count', 'n_howto', 'fb_much', 'fb_little'],
   ending: ['f_freedom', 'f_notagain', 'f_unexpected', 'n_complete'],
 };
-for (let i = 1; i <= 8; i++) VO_GROUPS[`level${i}`] = [`n_q_${i}`, `eq_${i}`];
-VO_GROUPS.level1.push('e_1_2_4');
-VO_GROUPS.level3.push('e_3_3');
-VO_GROUPS.level4.push('e_1_2_6');
-VO_GROUPS.level5.push('e_2_3_6');
-VO_GROUPS.level6.push('e_1_2_8');
+// Each tank: the fish's request, its equation, "We need …", its hint and every "You made …"
+// a wrong choice can produce there (those clips share the tank's denominator).
+LEVELS.forEach((L, i) => {
+  const den = `_${L.target.split('/')[1]}`;
+  VO_GROUPS[`level${i + 1}`] = [`n_q_${i + 1}`, `eq_${i + 1}`, `w_${i + 1}`, `h_${i + 1}`, ...Object.keys(LINES).filter((k) => k.startsWith('m_') && k.endsWith(den))];
+});
 
 const fonts = () =>
   document.fonts
     ? Promise.all(['700 40px "Lilita One"', '600 30px Fredoka', '800 24px Nunito'].map((f) => document.fonts.load(f).catch(() => {})))
     : Promise.resolve();
 
+// Only what the TITLE SCREEN shows blocks the loader (~0.8 MB). Everything else
+// streams in the background while the player looks at the title screen.
+const TITLE_SPRITES = ['fish', 'house', 'tank', 'tank_front', 'toilet', 'bubble', 'exit_flange', 'glass_straight', 'glass_elbow', 'metal_straight', 'metal_elbow'];
+const TITLE_UI = ['title_logo', 'btn_play', 'btn_round'];
+
 /** Initial load with measurable progress (counts real completed requests). */
 export async function preloadInitial(onProgress) {
   const jobs = [
     fonts(),
-    ...['sky', 'earth', 'bathroom', 'bowl_top', 'soil1'].map(loadBg),
-    ...SPRITES_EARLY.map((n) => loadUrl(url(`assets/sprites/${n}.webp`))),
-    ...UI_ALL.map((n) => loadUrl(url(`assets/ui/${n}.webp`))),
-    ...[...VO_GROUPS.intro, ...VO_GROUPS.tutorial, ...VO_GROUPS.core].map((id) => voice.load(id)),
+    ...['sky', 'earth'].map(loadBg),
+    ...TITLE_SPRITES.map((n) => loadUrl(url(`assets/sprites/${n}.webp`))),
+    ...TITLE_UI.map((n) => loadUrl(url(`assets/ui/${n}.webp`))),
   ];
   let done = 0;
   onProgress(0);
@@ -99,6 +104,20 @@ export async function preloadInitial(onProgress) {
       }),
     ),
   );
+}
+
+let rest = null;
+/** The rest of the opening (intro, tutorial, UI, first voice lines), loaded in the background. */
+export function preloadRest() {
+  if (!rest) {
+    rest = Promise.all([
+      ...['bathroom', 'bowl_top', 'soil1'].map(loadBg),
+      ...SPRITES_EARLY.map((n) => loadUrl(url(`assets/sprites/${n}.webp`))),
+      ...UI_ALL.map((n) => loadUrl(url(`assets/ui/${n}.webp`))),
+      ...[...VO_GROUPS.intro, ...VO_GROUPS.tutorial, ...VO_GROUPS.core].map((id) => voice.load(id)),
+    ]);
+  }
+  return rest;
 }
 
 /** Lazy-load an upcoming environment (background + its voice lines). */

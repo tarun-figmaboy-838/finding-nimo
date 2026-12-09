@@ -2,6 +2,7 @@
 // replay/sound/pause, and the fixed-position control dock. The HUD is NOT part
 // of the camera world, so it never moves while the player is thinking.
 import { h, fracEl } from '../utils/dom.js';
+import { rich, wordCount } from '../utils/rich.js';
 import { button, addCheck, icon, flash, pointerHand, setIcon } from './ui.js';
 import { sfx } from '../audio/sfx.js';
 import { settings, save } from '../core/state.js';
@@ -25,7 +26,15 @@ export class Hud {
 
     this.card = h('div', { class: 'question panel', role: 'status', 'aria-live': 'polite' });
     this.card.style.display = 'none';
-    this.root.appendChild(this.card);
+    this.col = h('div', { class: 'q-col' }, [this.card]);
+    this.root.appendChild(this.col);
+    // the live equation board above the tank (as the recipe strip above the jug): it appears when
+    // the player taps Add / Drain or an amount, starting from the water already in the tank, and
+    // grows with each pick; Confirm adds "= result"
+    this.eq = h('div', { class: 'eq-board panel panel-deep', 'aria-live': 'polite' });
+    this.eq.style.display = 'none';
+    this.eqTerms = 0;
+    this.root.appendChild(this.eq);
     this.hint = null;
   }
 
@@ -45,39 +54,95 @@ export class Hud {
     }
   }
 
-  /** The one place instructions appear. parts: array of strings / Fractions / elements. */
-  setCard(parts, { sub = null, narrating = false, iconName = 'speech' } = {}) {
-    if (!parts) {
+  /**
+   * The one place the question and every instruction appear (a speech card from the fish).
+   * parts: strings (shown with stacked fractions and coloured focus words) or elements.
+   * amount: the water the fish asks for, as the big chip at the top ("2/4 tank").
+   * sub: the short instruction under it. reveal: seconds over which the words pop in, paced to
+   * the voice. tone: 'oops' tints the card after a wrong answer.
+   */
+  setCard(parts, { amount = null, sub = null, narrating = false, reveal = 0, tone = null } = {}) {
+    if (!parts && !amount) {
       this.card.style.display = 'none';
       return;
     }
-    const text = h('div', { class: 'q-text' });
-    for (const p of [].concat(parts)) {
-      if (p == null) continue;
-      if (typeof p === 'string') text.appendChild(h('span', { text: p }));
-      else if (p.nodeType) text.appendChild(p);
-      else text.appendChild(fracEl(p));
+    const kids = [];
+    let delay = 0;
+    if (amount) {
+      kids.push(h('div', { class: 'q-amount' }, [...rich(amount), h('span', { class: 'q-unit', text: 'tank' })]));
+      delay = reveal ? 0.35 : 0;
     }
-    if (sub) text.appendChild(h('span', { class: 'q-sub', text: sub }));
-    void iconName;
-    this.card.replaceChildren(text);
+    if (this.hintText && tone !== 'oops' && amount) parts = null; // the hint takes the line's place
+    const strings = [].concat(parts || []).filter((p) => typeof p === 'string');
+    const total = strings.reduce((n, s) => n + wordCount(s), 0) || 1;
+    for (const p of [].concat(parts || [])) {
+      if (p == null) continue;
+      if (typeof p === 'string') {
+        const share = reveal ? (reveal * wordCount(p)) / total : 0;
+        kids.push(h('div', { class: 'q-line' }, rich(p, { reveal: share, delay })));
+        delay += share;
+      } else if (p.nodeType) kids.push(p);
+      else kids.push(h('div', { class: 'q-line' }, [fracEl(p)]));
+    }
+    if (sub) kids.push(h('div', { class: 'q-sub' }, rich(sub)));
+    this.cardText = h('div', { class: 'q-text' }, kids);
+    this.card.replaceChildren(this.cardText);
+    if (this.hintText && tone !== 'oops' && amount) this._hintRow();
     this.card.classList.toggle('narrating', narrating);
+    this.card.classList.toggle('oops', tone === 'oops');
     this.card.style.display = '';
     this.card.classList.remove('q-swap');
     void this.card.offsetWidth;
     this.card.classList.add('q-swap');
   }
 
-  chip(kind, label, f) {
-    return h('span', { class: `q-chip ${kind}` }, [h('span', { text: label }), fracEl(f)]);
+  /**
+   * The equation board. start: water now; op: 'add' | 'drain' | null; amount: chosen amount or
+   * null; result: shown after Confirm (undefined = not yet, null = "?"); tone: 'right' | 'wrong'.
+   * All amounts are {n, d} over the tank's parts, never simplified. Pass null to hide it.
+   */
+  setEquation(eq) {
+    if (!eq) {
+      this.eq.style.display = 'none';
+      this.eqTerms = 0;
+      return;
+    }
+    const { start, op = null, amount = null, result, tone = null } = eq;
+    const terms = [h('span', { class: 'eq-term' }, [fracEl(start)])];
+    if (op || amount) {
+      const sign = op === 'add' ? '+' : op === 'drain' ? '\u2212' : '?';
+      terms.push(h('span', { class: `eq-term eq-sign ${op === 'add' ? 'is-plus' : op === 'drain' ? 'is-minus' : 'is-open'}`, text: sign }));
+      terms.push(h('span', { class: 'eq-term' }, [amount ? fracEl(amount) : h('span', { class: 'eq-slot', text: '?' })]));
+    }
+    if (result !== undefined) {
+      terms.push(h('span', { class: 'eq-term eq-sign', text: '=' }));
+      terms.push(h('span', { class: 'eq-term eq-result' }, [result ? fracEl(result) : h('span', { class: 'eq-slot', text: '?' })]));
+    }
+    // only the new terms pop in; the ones already there stay put
+    terms.forEach((el, i) => i >= this.eqTerms && el.classList.add('is-new'));
+    this.eqTerms = terms.length;
+    const say = (f) => (f ? `${f.n}/${f.d}` : '?');
+    this.eq.setAttribute('aria-label', `${say(start)}${op ? (op === 'add' ? ' plus ' : ' minus ') + say(amount) : ''}${result !== undefined ? ' equals ' + say(result) : ''}`);
+    this.eq.replaceChildren(h('div', { class: 'eq-row', 'aria-hidden': 'true' }, terms));
+    this.eq.classList.toggle('right', tone === 'right');
+    this.eq.classList.toggle('wrong', tone === 'wrong');
+    this.eq.style.display = '';
   }
 
-  setHint(html) {
+  /** A hint shown at the foot of the question card, in the same words-and-fractions style. */
+  setHint(text) {
+    this.hintText = text || null;
     this.hint?.remove();
     this.hint = null;
-    if (!html) return;
-    this.hint = h('div', { class: 'hint-chip enter-pop', html });
-    this.root.appendChild(this.hint);
+    if (text && this.cardText && this.card.style.display !== 'none' && this.cardText.querySelector('.q-amount')) {
+      this.cardText.querySelectorAll('.q-line').forEach((el) => el.remove());
+      this._hintRow();
+    }
+  }
+
+  _hintRow() {
+    this.hint = h('div', { class: 'q-hint enter-pop' }, rich(this.hintText));
+    this.cardText.appendChild(this.hint);
   }
 
   destroy() {
@@ -234,15 +299,4 @@ export class Dock {
     this.unpoint();
     this.root.remove();
   }
-}
-
-/** Equation reveal panel, e.g. 1/4 + 1/2 = 3/4 (because 1/2 = 2/4). */
-export function equationPanel(host, { a, op, b, result, why }) {
-  const term = (f, cls = '') => h('span', { class: `term ${cls}` }, [fracEl(f)]);
-  const row = h('div', { class: 'eq' }, [term(a), h('span', { class: 'op', text: op }), term(b, 'hl'), h('span', { class: 'op', text: '=' }), h('span', { class: 'res' }, [term(result)])]);
-  const kids = [row];
-  if (why) kids.push(h('div', { class: 'why' }, why));
-  const el = h('div', { class: 'equation panel enter-pop', role: 'status' }, kids);
-  host.appendChild(el);
-  return el;
 }

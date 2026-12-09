@@ -5,13 +5,13 @@ import { Scene, scenes } from '../core/scenes.js';
 import { Camera } from '../core/camera.js';
 import { g, s } from '../utils/svg.js';
 import { h } from '../utils/dom.js';
-import { url } from '../core/assets.js';
+import { url, preloadRest } from '../core/assets.js';
 import { sprite, spriteSrc } from '../core/sprite.js';
 import { MANIFEST } from '../core/manifest.js';
 import { pipeRun } from '../components/pipes.js';
 import { Fish } from '../characters/fish.js';
 import { button, setIcon } from '../components/ui.js';
-import { settings, save, progress, resetProgress } from '../core/state.js';
+import { settings, save, progress } from '../core/state.js';
 import { audio } from '../audio/engine.js';
 import { music } from '../audio/music.js';
 import { sfx } from '../audio/sfx.js';
@@ -70,21 +70,18 @@ export class MenuScene extends Scene {
 
     // title + buttons
     const logo = h('div', { class: 'logo enter-drop' }, [h('img', { class: 'logo-img', src: url('assets/ui/title_logo.webp'), alt: 'Flush Frenzy' })]);
-    const started = progress.introSeen || progress.nextLevel > 0;
-    const play = button({ variant: 'cream', cls: 'btn-round btn-play btn-play-idle', aria: started && !progress.completed ? 'Continue' : 'Play', onClick: () => this.play() });
-    const row = h('div', { class: 'row' }, [
-      started ? button({ icon: 'restart', variant: 'cream', cls: 'btn-round', aria: 'Start over', onClick: () => { resetProgress(); progress.introSeen = false; save(); this.play(); } }) : null,
-    ]);
+    const play = button({ variant: 'cream', cls: 'btn-round btn-play btn-play-idle', aria: 'Play', onClick: () => this.play() });
     this.soundBtn = button({ icon: settings.muted ? 'soundOff' : 'soundOn', cls: 'btn-round', aria: 'Sound on or off', onClick: () => {
       settings.muted = !settings.muted;
       save();
       audio.applySettings();
       setIcon(this.soundBtn, settings.muted ? 'soundOff' : 'soundOn');
     } });
-    this.ui.append(logo, h('div', { class: 'menu-buttons enter-rise' }, [play, row]), h('div', { class: 'menu-corner' }, [this.soundBtn]));
+    this.ui.append(logo, h('div', { class: 'menu-buttons enter-rise' }, [play]), h('div', { class: 'menu-corner' }, [this.soundBtn]));
   }
 
   start() {
+    preloadRest(); // the intro and tutorial stream in while the player looks at the title
     music.play('bathroom');
     const route = this.pipe.route;
     let sp = 0;
@@ -120,8 +117,12 @@ export class MenuScene extends Scene {
     });
   }
 
-  play() {
+  async play() {
+    if (this.starting) return;
+    this.starting = true;
     audio.unlock();
+    // the intro's art is usually ready by now; never wait more than a moment for it
+    await Promise.race([preloadRest(), new Promise((r) => setTimeout(r, 2500))]);
     if (!progress.introSeen) return scenes.go('intro');
     const k = progress.completed ? 0 : Math.min(progress.nextLevel, 8);
     scenes.go('play', { k });

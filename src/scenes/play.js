@@ -13,7 +13,7 @@ import { ensureFlowCss } from '../components/pipes.js';
 import { sprite } from '../core/sprite.js';
 import { Fish } from '../characters/fish.js';
 import { buildMechanism } from './mechanisms.js';
-import { Hud, Dock, equationPanel } from '../components/hud.js';
+import { Hud, Dock } from '../components/hud.js';
 import { Dialogue } from '../components/dialogue.js';
 import { button } from '../components/ui.js';
 import { openPause, isPaused } from '../components/pause.js';
@@ -169,8 +169,10 @@ export class PlayScene extends Scene {
   }
 
   setInstruction(parts, opts = {}) {
-    this.instruction = [parts, opts];
+    const { reveal, ...keep } = opts; // the words pop in once; coming back to the card they just stand
+    this.instruction = [parts, keep];
     this.hud.setCard(parts, opts);
+    void reveal;
   }
 
   say(id, o) {
@@ -179,7 +181,8 @@ export class PlayScene extends Scene {
   }
 
   replay() {
-    if (this.replayId) this.scope.run(() => this.say(this.replayId));
+    if (this.replayId && this.replayId === this.L.vo?.question) this.scope.run(() => this.ask());
+    else if (this.replayId) this.scope.run(() => this.say(this.replayId));
   }
 
   pause() {
@@ -254,6 +257,8 @@ export class PlayScene extends Scene {
 
   // ------------------------------------------------------------ level intro beats
   async toast(on = true) {
+    return; // no level pop-up plates: the scene itself introduces each tank
+    // eslint-disable-next-line no-unreachable
     if (!on) {
       this.toastEl?.classList.add('leave-fade');
       const el = this.toastEl;
@@ -291,22 +296,33 @@ export class PlayScene extends Scene {
     this.fish.setExpression('normal');
   }
 
+  /**
+   * The question is the fish's request, shown like an order: the amount it needs as a big chip,
+   * then its line (stacked fractions, focus words in colour), then the short instruction.
+   */
   questionParts() {
     const L = this.L;
-    return [[this.hud.chip('water', 'Water', L.current.over(this.d)), this.hud.chip('target', 'Target', L.target.over(this.d))], {}];
+    return [[L.ask.text], { amount: L.ask.amount }];
+  }
+
+  /** Show the request with its words popping in as the fish says it. */
+  async ask() {
+    const [parts, opts] = this.questionParts();
+    this.setInstruction(parts, { ...opts, reveal: voice.duration(this.L.vo.question) });
+    await this.say(this.L.vo.question, { caption: false, hold: 200 });
   }
 
   async questionLoop() {
     this.hud.showTop(true);
-    this.setInstruction(...this.questionParts());
     this.replayId = this.L.vo.question;
     this.dock.show(true);
     this.dock.lock(true);
-    await this.say(this.L.vo.question);
-    await this.say('n_ask', { hold: 100 });
+    this.picks = {};
+    this._equation();
+    await this.ask();
+    await this.say('n_ask', { hold: 100, caption: false });
     this.dock.lock(false);
     this.dock.enableAll();
-    this.replayId = 'n_ask';
     // the rest is event-driven: _onConfirm
     await this.scope.until(() => this.solved);
   }
@@ -315,7 +331,32 @@ export class PlayScene extends Scene {
   _onPick(kind, v) {
     this.picks = this.picks || {};
     this.picks[kind] = v;
+    if (this.eqOn) this._equation();
     this.tutorialPick?.(kind, v);
+    if (this.guiding) this._guide();
+  }
+
+  /** The live equation board: water now, then the picked action and amount, then the result. */
+  _equation(result, tone = null) {
+    const p = this.picks || {}, d = this.d;
+    this.eqOn = true;
+    // nothing to show until the first pick: the tank speaks for itself
+    if (p.action == null && p.fraction == null && result === undefined) return this.hud.setEquation(null);
+    this.hud.setEquation({
+      start: this.L.current.over(d),
+      op: p.action ?? null,
+      amount: p.fraction != null ? this.options[p.fraction].f.over(d) : null,
+      result,
+      tone,
+    });
+  }
+
+  /** After a third miss the hand shows the way, one step at a time (action, amount, Confirm). */
+  _guide() {
+    const L = this.L, d = this.dock, p = this.picks || {};
+    if (p.action !== L.action) d.point(L.action === 'add' ? d.addBtn : d.drainBtn);
+    else if (p.fraction !== L.correctIndex) d.point(d.fracBtns[L.correctIndex]);
+    else d.point(d.confirmBtn);
   }
 
   _onConfirm(action, i) {
@@ -341,34 +382,63 @@ export class PlayScene extends Scene {
   }
 
   async wrong(action, chosen, result) {
-    const L = this.L, t = this.tank, f = this.fish;
+    const L = this.L, t = this.tank, f = this.fish, d = this.d;
     this.attempts++;
     sfx.gentleWrong();
+    this.dock.unpoint();
     const wrongOp = action !== L.action;
     const btn = wrongOp ? (action === 'add' ? this.dock.addBtn : this.dock.drainBtn) : this.dock.fracBtns[this.dock.choice];
     this.dock.shake(btn);
+    this.hud.setHint(null);
     f.setExpression(wrongOp ? 'confused' : 'thinking');
-    const overflow = result.gt(1), empty = result.lt(0);
-    // show where that choice WOULD end (dashed ghost) — the real water never moves
-    await t.showGhost(overflow ? Fraction.from(1) : empty ? Fraction.from(0) : result, { overflow, empty });
-    if (overflow) await this.say('f_overflow');
-    else if (empty) await this.say('f_tooempty');
-    else if (wrongOp) await this.say(L.action === 'add' ? 'f_needmore' : 'f_toohigh');
-    else await this.say('f_almost');
-    await t.hideGhost();
-    // progressive hints: highlight the gap, then number its equal parts
-    const gap = t.sectionsBetween(L.current, L.target);
-    if (this.attempts >= 2) {
-      gap.forEach((s, n) => t.section(s, 'gap', this.attempts >= 3 ? String(n + 1) : null));
-      await this.say(this.attempts >= 3 ? 'n_hint_count' : 'n_hint_gap');
-      this.hud.setHint(this.attempts >= 3 ? `Count the parts in the gap — each part is <b>1/${this.d}</b> of the tank.` : 'Look at the <b>gap</b> between the water and the target line.');
+    const overflow = result.gt(1), empty = !result.gt(0);
+    this._equation(result.lt(0) ? null : result.over(d), 'wrong');
+    const over = (fr) => { const o = fr.over(d); return `${o.n}/${o.d}`; }; // never simplified
+    const need = over(L.target);
+    const k = L.id;
+    // show where that choice WOULD end (dashed ghost): the real water never moves
+    const ghost = t.showGhost(overflow ? Fraction.from(1) : empty ? Fraction.from(0) : result, { overflow, empty });
+    if (overflow || empty) {
+      const line = overflow ? 'The tank can\u2019t hold that much.' : result.isZero ? 'That drains every drop!' : 'The tank does not have that much.';
+      this.hud.setCard([line], { amount: need, tone: 'oops', reveal: 2.2 });
+      await ghost;
+      await this.say(`w_${k}`, { caption: false, hold: 0 });
+      await this.say(overflow ? 'f_overflow' : 'f_tooempty', { hold: 250 });
     } else {
-      this.hud.setHint(wrongOp ? (L.action === 'add' ? 'The water is <b>below</b> the target line.' : 'The water is <b>above</b> the target line.') : 'Check the water level and the target line again.');
+      // We need 4/5. You made 5/5. That is too much. Try again.
+      const made = result.over(d);
+      const madeText = `${made.n}/${made.d}`;
+      const much = result.gt(L.target);
+      // the chip keeps the amount we need; the board shows the sum; the card just says the verdict
+      const lines = [`You made ${madeText}.`, `That is too ${much ? 'much' : 'little'}. Try again.`];
+      const ids = [`w_${k}`, `m_${made.n}_${made.d}`, much ? 'fb_much' : 'fb_little'];
+      this.hud.setCard(lines, { amount: need, tone: 'oops', reveal: ids.reduce((s, id) => s + voice.duration(id), 0) });
+      await ghost;
+      for (const id of ids) await this.say(id, { caption: false, hold: 60 });
+      await this.scope.wait(400);
+    }
+    await t.hideGhost();
+    this.hud.setCard(...this.instruction);
+    // progressive hints: a hint for this tank, then the gap counted and the hand shows the way
+    if (this.attempts === 2) {
+      this.hud.setHint(L.hint);
+      await this.say(`h_${k}`, { caption: false, hold: 150 });
+    } else if (this.attempts >= 3) {
+      const gap = t.sectionsBetween(L.current, L.target);
+      gap.forEach((s, n) => t.section(s, 'gap', String(n + 1)));
+      this.hud.setHint('Count the parts in the gap.');
+      await this.say('n_hint_count', { caption: false, hold: 150 });
     }
     f.setExpression('normal');
     this.dock.clear();
+    this.picks = {};
+    this._equation();
     this.dock.lock(false);
     this.dock.enableAll();
+    if (this.attempts >= 3) {
+      this.guiding = true;
+      this._guide();
+    }
   }
 
   /** The 12-step correct-answer sequence (brief §10). */
@@ -376,6 +446,10 @@ export class PlayScene extends Scene {
     const L = this.L, t = this.tank, f = this.fish, cam = this.cam, sc = this.scope;
     // 1-3. confirmed, input locked, subtle positive feedback
     this.hud.setHint(null);
+    this.guiding = false;
+    this.dock.unpoint();
+    this.picks = { action, fraction: this.options.findIndex((o) => o.f.eq(chosen)) };
+    this._equation(L.target.over(this.d), 'right');
     sfx.correct();
     this.dock.pop(this.dock.confirmBtn);
     f.setExpression('happy');
@@ -436,15 +510,15 @@ export class PlayScene extends Scene {
     const d = this.d;
     const res = L.target.over(d);
     const opF = chosen.over(d);
-    const eqEl = equationPanel(this.ui, { a: L.current.over(d), op: action === 'add' ? '+' : '−', b: opF, result: res, why: null });
     // the moved sections stay highlighted while the equation is read
     t.sectionsBetween(L.current, L.target).forEach((s) => t.section(s, 'equiv'));
     if (L.vo.equivalence) await this.say(L.vo.equivalence, { hold: 150 });
-    await this.say(L.vo.equation || 'n_t_eq', { hold: 500 });
-    eqEl.classList.add('leave-fade');
-    setTimeout(() => eqEl.remove(), 400);
+    this.hud.eq.classList.remove('right');
+    void this.hud.eq.offsetWidth;
+    this.hud.eq.classList.add('right'); // pulse again as it is read out
+    await this.say(L.vo.equation || 'n_t_eq', { hold: 500, caption: false });
     t.clearSections();
-    void res;
+    void res; void opF; void action;
   }
 
   async celebrate() {
@@ -472,6 +546,8 @@ export class PlayScene extends Scene {
   /** Swim into the exit and ride the pipe to the next tank, camera tracking. */
   async leave() {
     const f = this.fish, t = this.tank, cam = this.cam, sc = this.scope;
+    this.hud.setEquation(null);
+    this.eqOn = false;
     const ex = t.exit;
     const route = ex.route;
     const start = route.at(0);
@@ -560,6 +636,8 @@ export class PlayScene extends Scene {
     await this.say('f_tut_add', { hold: 200 });
     await cam.to(QCAM, 700);
     this.setInstruction(...this.questionParts());
+    this.picks = {};
+    this._equation();
 
     // 7. the controls
     dock.show(true);

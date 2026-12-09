@@ -1,4 +1,5 @@
-// Local progress + settings persistence (localStorage, fails safe in private mode).
+// Settings persistence (localStorage, fails safe in private mode). Progress lives only for
+// the current visit: a refresh always starts the adventure from the beginning.
 const KEY = 'flushfrenzy.save.v1';
 
 const prefersReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +26,6 @@ function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (raw && typeof raw === 'object') {
-      Object.assign(d.progress, raw.progress || {});
       Object.assign(d.settings, raw.settings || {});
     }
   } catch {
